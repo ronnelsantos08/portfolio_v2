@@ -73,23 +73,22 @@ export default function Projects() {
 
   useEffect(() => {
     if (!emblaApi) return;
-  
+
     const onSelect = () => setActiveIndex(emblaApi.selectedScrollSnap());
-  
+
     emblaApi.on("select", onSelect);
     onSelect();
-  
+
     return (): void => {
       emblaApi.off("select", onSelect);
     };
   }, [emblaApi]);
-  
 
   return (
     <section id="projects" className="max-w-full md:max-w-6xl mx-auto px-6 lg:px-12 py-20">
       <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4 text-gray-900 font-russo">My Projects</h2>
       <p className="text-center text-lg sm:text-2xl text-gray-600 font-sans mb-12">
-      Here are some of the projects I&apos;ve worked on, showcasing my skills in web development, front-end design, and digital solutions. Each project reflects my focus on creating clean, functional, and user-friendly digital products..
+        Here are some of the projects I&apos;ve worked on, showcasing my skills in web development, front-end design, and digital solutions. Each project reflects my focus on creating clean, functional, and user-friendly digital products..
       </p>
 
       {/* Carousel */}
@@ -105,7 +104,7 @@ export default function Projects() {
               }`}
               onClick={() => setSelectedCategory(project)}
             >
-              <div className="bg-white rounded-xl shadow-lg p-4">
+              <div className="project-card bg-white rounded-xl shadow-lg p-4">
                 <h2 className="text-xl text-orange-600 font-mono mb-3">{project.title}</h2>
                 <video
                   src={project.video}
@@ -122,70 +121,66 @@ export default function Projects() {
         </div>
       </div>
 
-     {/* Modal */}
-{selectedCategory && (
-  <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-6">
-    <div
-      className="bg-white rounded-xl max-w-3xl w-full h-[90vh] overflow-y-auto p-6 relative
-                 transform scale-90 opacity-0 transition-all duration-300 ease-out
-                 animate-modal-open"
-    >
-      <button
-        onClick={() => setSelectedCategory(null)}
-        className="absolute top-4 right-4 text-orange-500 hover:text-purple-400"
-      >
-        <X size={24} />
-      </button>
+      {/* Modal */}
+      {selectedCategory && (
+        <div className="keep-color fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-6">
+          <div
+            className="bg-white rounded-xl max-w-3xl w-full h-[90vh] overflow-y-auto p-6 relative
+                       transform scale-90 opacity-0 transition-all duration-300 ease-out
+                       animate-modal-open"
+          >
+            <button
+              onClick={() => setSelectedCategory(null)}
+              className="absolute top-4 right-4 text-orange-500 hover:text-purple-400"
+            >
+              <X size={24} />
+            </button>
 
-      {/* Category Video */}
-      <h2 className="text-2xl font-bold mb-4 text-gray-800">{selectedCategory.title}</h2>
-      <video
-        src={selectedCategory.video}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        className="w-full h-64 object-cover rounded-lg mb-6"
-      />
+            {/* Category Video */}
+            <h2 className="text-2xl font-bold mb-4 text-gray-800">{selectedCategory.title}</h2>
+            <video
+              src={selectedCategory.video}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              className="w-full h-64 object-cover rounded-lg mb-6"
+            />
 
-      {/* List of projects */}
-      <div className="space-y-4">
-      {selectedCategory.items.map((item, idx) => (
-  <details
-    key={idx}
-    className="group shadow-2xl rounded overflow-hidden"
-  >
-    <summary className="cursor-pointer text-lg font-mono px-4 py-3 bg-orange-300 hover:bg-purple-300 transition flex justify-between items-center">
-      <span>{item.name}</span>
-      <span className="ml-2 text-xl font-bold text-gray-800 transition-all duration-300 group-open:rotate-180">
-        {/** Icon toggles between + and – */}
-        <span className="group-open:hidden">+</span>
-        <span className="hidden group-open:inline">−</span>
-      </span>
-    </summary>
+            {/* List of projects */}
+            <div className="space-y-4">
+              {selectedCategory.items.map((item, idx) => (
+                <details key={idx} className="group shadow-2xl rounded overflow-hidden">
+                  <summary className="cursor-pointer text-lg font-mono px-4 py-3 bg-orange-300 hover:bg-purple-300 transition flex justify-between items-center">
+                    <span>{item.name}</span>
+                    <span className="ml-2 text-xl font-bold text-gray-800 transition-all duration-300 group-open:rotate-180">
+                      <span className="group-open:hidden">+</span>
+                      <span className="hidden group-open:inline">−</span>
+                    </span>
+                  </summary>
 
-    <div
-      className="px-4 py-3 text-gray-700 origin-top scale-95 opacity-0 max-h-0 
-                 transition-all duration-500 ease-in-out 
-                 group-open:scale-100 group-open:opacity-100 group-open:max-h-[500px]"
-    >
-      <p className="mb-3">{item.description}</p>
-      <a
-        href={item.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="menu-link inline-block px-4 py-2 bg-orange-400 !text-black text-sm font-semibold rounded hover:bg-purple-400 transition"
-      >
-        See Live
-      </a>
-    </div>
-  </details>
-))}
-      </div>
-    </div>
-  </div>
-)}
+                  <div
+                    className="px-4 py-3 text-gray-700 origin-top scale-95 opacity-0 max-h-0
+                               transition-all duration-500 ease-in-out
+                               group-open:scale-100 group-open:opacity-100 group-open:max-h-[500px]"
+                  >
+                    <p className="mb-3">{item.description}</p>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="menu-link inline-block px-4 py-2 bg-orange-400 !text-black text-sm font-semibold rounded hover:bg-purple-400 transition"
+                    >
+                      See Live
+                    </a>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
