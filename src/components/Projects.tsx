@@ -1,8 +1,10 @@
+// components/Projects.tsx
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 interface ProjectItem {
@@ -121,66 +123,69 @@ export default function Projects() {
         </div>
       </div>
 
-      {/* Modal */}
-      {selectedCategory && (
-        <div className="keep-color fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-6">
-          <div
-            className="bg-white rounded-xl max-w-3xl w-full h-[90vh] overflow-y-auto p-6 relative
-                       transform scale-90 opacity-0 transition-all duration-300 ease-out
-                       animate-modal-open"
-          >
-            <button
-              onClick={() => setSelectedCategory(null)}
-              className="absolute top-4 right-4 text-orange-500 hover:text-purple-400"
+      {/* Modal (rendered on document.body so page effects don't touch it) */}
+      {selectedCategory &&
+        createPortal(
+          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[100] p-6">
+            <div
+              className="bg-white rounded-xl max-w-3xl w-full h-[90vh] overflow-y-auto p-6 relative
+                         transform scale-90 opacity-0 transition-all duration-300 ease-out
+                         animate-modal-open"
             >
-              <X size={24} />
-            </button>
+              <button
+                onClick={() => setSelectedCategory(null)}
+                aria-label="Close"
+                className="absolute top-4 right-4 text-orange-500 hover:text-purple-400"
+              >
+                <X size={24} />
+              </button>
 
-            {/* Category Video */}
-            <h2 className="text-2xl font-bold mb-4 text-gray-800">{selectedCategory.title}</h2>
-            <video
-              src={selectedCategory.video}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              className="w-full h-64 object-cover rounded-lg mb-6"
-            />
+              {/* Category Video */}
+              <h2 className="text-2xl font-bold mb-4 text-gray-800">{selectedCategory.title}</h2>
+              <video
+                src={selectedCategory.video}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                className="w-full h-64 object-cover rounded-lg mb-6"
+              />
 
-            {/* List of projects */}
-            <div className="space-y-4">
-              {selectedCategory.items.map((item, idx) => (
-                <details key={idx} className="group shadow-2xl rounded overflow-hidden">
-                  <summary className="cursor-pointer text-lg font-mono px-4 py-3 bg-orange-300 hover:bg-purple-300 transition flex justify-between items-center">
-                    <span>{item.name}</span>
-                    <span className="ml-2 text-xl font-bold text-gray-800 transition-all duration-300 group-open:rotate-180">
-                      <span className="group-open:hidden">+</span>
-                      <span className="hidden group-open:inline">−</span>
-                    </span>
-                  </summary>
+              {/* List of projects */}
+              <div className="space-y-4">
+                {selectedCategory.items.map((item, idx) => (
+                  <details key={idx} className="group shadow-2xl rounded overflow-hidden">
+                    <summary className="cursor-pointer text-lg font-mono px-4 py-3 bg-orange-300 hover:bg-purple-300 transition flex justify-between items-center">
+                      <span>{item.name}</span>
+                      <span className="ml-2 text-xl font-bold text-gray-800 transition-all duration-300 group-open:rotate-180">
+                        <span className="group-open:hidden">+</span>
+                        <span className="hidden group-open:inline">−</span>
+                      </span>
+                    </summary>
 
-                  <div
-                    className="px-4 py-3 text-gray-700 origin-top scale-95 opacity-0 max-h-0
-                               transition-all duration-500 ease-in-out
-                               group-open:scale-100 group-open:opacity-100 group-open:max-h-[500px]"
-                  >
-                    <p className="mb-3">{item.description}</p>
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="menu-link inline-block px-4 py-2 bg-orange-400 !text-black text-sm font-semibold rounded hover:bg-purple-400 transition"
+                    <div
+                      className="px-4 py-3 text-gray-700 origin-top scale-95 opacity-0 max-h-0
+                                 transition-all duration-500 ease-in-out
+                                 group-open:scale-100 group-open:opacity-100 group-open:max-h-[500px]"
                     >
-                      See Live
-                    </a>
-                  </div>
-                </details>
-              ))}
+                      <p className="mb-3">{item.description}</p>
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="menu-link inline-block px-4 py-2 bg-orange-400 !text-black text-sm font-semibold rounded hover:bg-purple-400 transition"
+                      >
+                        See Live
+                      </a>
+                    </div>
+                  </details>
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

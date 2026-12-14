@@ -424,3 +424,27 @@ html.reveal-dark #experience [class*="bg-black/70"] {
   border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
+.cta-invert-image {
+  filter: invert(var(--reveal, 0));
+}
+
+/* ---------- Footer ---------- */
+/* ---------- Footer box ---------- */
+footer.bg-orange-50 {
+  border: 1px solid transparent;
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+
+html.reveal-dark footer.bg-orange-50 {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.footer-logo {
+  filter: brightness(0) invert(var(--reveal, 0));
+}
+
+html.reveal-dark .footer-divider {
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+

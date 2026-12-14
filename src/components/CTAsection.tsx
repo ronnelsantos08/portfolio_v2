@@ -75,14 +75,14 @@ export default function CTASection() {
 
         {/* Right: Image */}
         <div className="w-100 lg:w-1/2 flex justify-center">
-          <Image
-            src="/lets-go.webp"
-            alt="Personal business idea illustration"
-            width={200}
-            height={200}
-            className="md:w-100 w-70 h-auto"
-            priority
-          />
+        <Image
+  src="/lets-go.webp"
+  alt="Personal business idea illustration"
+  width={200}
+  height={200}
+  className="md:w-100 w-70 h-auto cta-invert-image"
+  priority
+/>
         </div>
       </div>
     </section>
