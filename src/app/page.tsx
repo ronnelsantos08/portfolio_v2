@@ -1,6 +1,7 @@
 // app/page.jsx
 import { Suspense } from "react";
-import Hero from "@/components/Hero";
+import dynamic from "next/dynamic";
+import ScrollReveal from "@/components/ScrollReveal";
 import Skills from "@/components/Skills";
 import Services from "@/components/Services";
 import Experience from "@/components/Experience";
@@ -13,31 +14,37 @@ import {
   ListSkeleton,
 } from "@/components/skeletons";
 
+const Hero = dynamic(() => import("@/components/Hero"), {
+  loading: () => <HeroSkeleton />,
+});
+
 export default function Home() {
   return (
-    <main className="flex flex-col items-center justify-start min-h-screen bg-gray-50">
-      <Suspense fallback={<HeroSkeleton />}>
+    <>
+      <ScrollReveal />
+
+      <main className="relative z-10 flex flex-col items-center justify-start min-h-screen">
         <Hero />
-      </Suspense>
 
-      <Suspense fallback={<CardGridSkeleton count={6} />}>
-        <Skills />
-      </Suspense>
+        <Suspense fallback={<CardGridSkeleton count={6} />}>
+          <Skills />
+        </Suspense>
 
-      <Suspense fallback={<CardGridSkeleton />}>
-        <Services />
-      </Suspense>
+        <Suspense fallback={<CardGridSkeleton />}>
+          <Services />
+        </Suspense>
 
-      <Suspense fallback={<ListSkeleton />}>
-        <Experience />
-      </Suspense>
+        <Suspense fallback={<ListSkeleton />}>
+          <Experience />
+        </Suspense>
 
-      <Suspense fallback={<CardGridSkeleton />}>
-        <Projects />
-      </Suspense>
+        <Suspense fallback={<CardGridSkeleton />}>
+          <Projects />
+        </Suspense>
 
-      <CTASection />
-      <Footer />
-    </main>
+        <CTASection />
+        <Footer />
+      </main>
+    </>
   );
 }

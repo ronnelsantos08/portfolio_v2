@@ -351,3 +351,76 @@ details > div {
 .pin-animate {
   animation: pin-arrow 0.65s cubic-bezier(0.68,-0.55,0.27,1.55) forwards;
 }
+
+/* ---------- Scroll reveal (black circle + white text) ---------- */
+
+body {
+  background: #f9fafb; /* same as bg-gray-50 */
+}
+
+/* Let the black circle behind <main> show through section backgrounds */
+main > section,
+main > footer {
+  background-color: transparent !important;
+}
+
+main * {
+  transition: color 0.4s ease;
+}
+
+/* Flip text to white everywhere, except elements marked keep-color */
+html.reveal-dark main *:not(.keep-color):not(.keep-color *) {
+  color: #fff !important;
+}
+
+/* Cards: turn light backgrounds into subtle dark glass when the page goes dark */
+main .bg-white,
+main .bg-gray-50,
+main .bg-gray-100,
+main .bg-gray-200 {
+  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+html.reveal-dark main .bg-white,
+html.reveal-dark main .bg-gray-50,
+html.reveal-dark main .bg-gray-100,
+html.reveal-dark main .bg-gray-200 {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Services: outer box + cards */
+#services [class*="bg-gray-100"],
+#services [class*="bg-orange-100"] {
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+
+html.reveal-dark #services [class*="bg-gray-100"] {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+html.reveal-dark #services [class*="bg-orange-100"] {
+  background-color: rgba(251, 146, 60, 0.15) !important; /* soft orange glow */
+  border-color: rgba(251, 146, 60, 0.4) !important;
+}
+
+/* Experience cards */
+#experience [class*="bg-white/50"],
+#experience [class*="bg-black/70"] {
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+  border: 1px solid transparent;
+}
+
+/* Light cards -> faint translucent panels */
+html.reveal-dark #experience [class*="bg-white/50"] {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Dark card -> slightly lighter so it stands out from the black */
+html.reveal-dark #experience [class*="bg-black/70"] {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
