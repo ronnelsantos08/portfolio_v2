@@ -20,6 +20,14 @@ export default function ExperienceSection() {
       style: "bg-white/50 text-gray-800",
     },
     {
+      role: "Computer Science Instructor",
+      company: "AISAT College",
+      date: "Oct 2026 - Dec 2026",
+      description:
+        "Teaching computer science concepts and programming fundamentals, developing instructional materials, preparing assessments, and guiding students through hands-on coding activities and practical exercises. Evaluating student performance and fostering problem-solving, logical thinking, and technical skills.",
+      style: "bg-white/50 text-gray-800",
+    },
+    {
       role: "Freelance Web Developer",
       company: "Upwork",
       date: "2017 – Present",

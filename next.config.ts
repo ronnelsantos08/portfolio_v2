@@ -13,11 +13,11 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: `
               default-src 'self';
-              script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com blob:;
+              script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://va.vercel-scripts.com blob:;
               style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
               img-src 'self' data: https:;
               font-src 'self' https://fonts.gstatic.com;
-              connect-src 'self' https://www.google-analytics.com https://cdn.jsdelivr.net https://unpkg.com;
+              connect-src 'self' https://www.google-analytics.com https://cdn.jsdelivr.net https://unpkg.com https://vitals.vercel-insights.com;
               object-src 'none';
               base-uri 'self';
               form-action 'self';
