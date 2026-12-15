@@ -364,9 +364,7 @@ main > footer {
   background-color: transparent !important;
 }
 
-main * {
-  transition: color 0.4s ease;
-}
+
 
 /* Flip text to white everywhere, except elements marked keep-color */
 html.reveal-dark main *:not(.keep-color):not(.keep-color *) {
