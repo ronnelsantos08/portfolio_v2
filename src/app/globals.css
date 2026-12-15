@@ -403,11 +403,36 @@ html.reveal-dark #services [class*="bg-orange-100"] {
   border-color: rgba(251, 146, 60, 0.4) !important;
 }
 
-/* Experience cards */
-#experience [class*="bg-white/50"],
-#experience [class*="bg-black/70"] {
-  transition: background-color 0.4s ease, border-color 0.4s ease;
-  border: 1px solid transparent;
+/* ---------- Experience timeline (dark mode) ---------- */
+html.reveal-dark #experience .exp-card {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+html.reveal-dark #experience .exp-card-active {
+  border-color: #fb923c;
+}
+
+html.reveal-dark #experience .exp-rail {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+html.reveal-dark #experience .exp-dot:not(.exp-dot-active) {
+  background-color: #000;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+html.reveal-dark #experience .exp-chip {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+html.reveal-dark #experience .exp-chip[aria-pressed="true"] {
+  background-color: #fff;
+  color: #000 !important;
+}
+
+html.reveal-dark #experience .exp-tag {
+  color: #fdba74 !important; /* keep tags orange instead of white */
 }
 
 /* Light cards -> faint translucent panels */
