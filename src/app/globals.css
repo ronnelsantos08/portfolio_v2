@@ -471,3 +471,8 @@ html.reveal-dark .footer-divider {
   border-color: rgba(255, 255, 255, 0.25) !important;
 }
 
+/* After the Projects white swipe: the rest of the page is white with a faint static hex pattern */
+/* After the Projects smoke swipe: the rest of the page is plain white */
+html[data-cover="white"] body {
+  background-color: #fff;
+}

@@ -20,12 +20,13 @@ export default function ScrollReveal() {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const small = window.innerWidth < 768;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Smaller lattice and fewer lights on phones
-    const N = small ? 20 : 28;
-    const PULSES = small ? 80 : 140;
+    // Phones: fewer and bigger hexes, no running lights, redraw only while scrolling
+    const lite = window.innerWidth < 768;
+    const dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    const N = lite ? 14 : 28;
+    const PULSES = lite ? 0 : 140;
+    const UNIT_DIV = lite ? 10 : 20;
 
     // ---- Hex lattice (pointy-top hexes, circumradius 1) ----
     const SQ3 = Math.sqrt(3);
@@ -80,7 +81,7 @@ export default function ScrollReveal() {
       return opts[Math.floor(Math.random() * opts.length)];
     };
 
-    // ---- Lights travelling along the lines ----
+    // ---- Lights travelling along the lines (none on phones) ----
     const pulses = [];
     for (let i = 0; i < PULSES; i++) {
       const e0 = edges[Math.floor(Math.random() * edges.length)];
@@ -112,6 +113,11 @@ export default function ScrollReveal() {
     let progress = 0;
     let last = 0;
     let raf = 0;
+    let seenY = -1;    // last scroll position the circle was updated for (-2 = covered state applied)
+    let drawnY = -1;   // last scroll position the canvas was drawn for
+    let lastDraw = 0;
+    let lastReveal = "";
+    let lastCovered = false;
 
     const resize = () => {
       W = overlay.clientWidth;
@@ -119,9 +125,11 @@ export default function ScrollReveal() {
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seenY = -1;
+      drawnY = -1;
     };
 
-    const readScroll = () => {
+    const readScroll = (covered) => {
       const viewH = window.innerHeight;
       const max = root.scrollHeight - viewH;
       const distance = Math.max(
@@ -134,8 +142,14 @@ export default function ScrollReveal() {
       const diagonal = Math.hypot(W, H) * 1.05;
       overlay.style.clipPath = `circle(${progress * diagonal}px at 100% 100%)`;
 
-      root.style.setProperty("--reveal", progress.toFixed(3));
-      root.classList.toggle("reveal-dark", progress > TEXT_FLIP_AT);
+      // Changing a variable on <html> restyles the whole page, so only do it when it really changes.
+      // Once the Projects section has turned the page white, everything goes back to light mode.
+      const rv = covered ? "0.00" : progress.toFixed(2);
+      if (rv !== lastReveal) {
+        root.style.setProperty("--reveal", rv);
+        lastReveal = rv;
+      }
+      root.classList.toggle("reveal-dark", !covered && progress > TEXT_FLIP_AT);
     };
 
     const draw = (t) => {
@@ -149,7 +163,7 @@ export default function ScrollReveal() {
       const crx = Math.cos(rx);
       const srx = Math.sin(rx);
       const cam = 60;
-      const unit = Math.max(W, H) / 20;
+      const unit = Math.max(W, H) / UNIT_DIV;
       const mx = W / 2;
       const my = H / 2;
       const ZR = 45;
@@ -190,26 +204,28 @@ export default function ScrollReveal() {
         ctx.stroke();
       }
 
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = lite ? "source-over" : "lighter";
 
-      // Glowing nodes at every connection, some twinkle
+      // Glowing nodes at every connection (every other one on phones)
       for (let i = 0; i < verts.length; i++) {
+        if (lite && i % 2) continue;
         const px = proj[i * 3];
         const py = proj[i * 3 + 1];
         const dep = proj[i * 3 + 2];
         if (px < -20 || px > W + 20 || py < -20 || py > H + 20) continue;
-        const tw = reduce
-          ? 1
-          : i % 5 === 0
-          ? 0.35 + 0.65 * Math.abs(Math.sin(t * 0.002 + i * 1.7))
-          : 1;
+        const tw =
+          reduce || lite
+            ? 1
+            : i % 5 === 0
+            ? 0.35 + 0.65 * Math.abs(Math.sin(t * 0.002 + i * 1.7))
+            : 1;
         ctx.globalAlpha = (0.2 + 0.6 * dep) * tw;
         const size = 5 + 8 * dep;
         ctx.drawImage(glow, px - size / 2, py - size / 2, size, size);
       }
 
       // Lights running along the lines
-      if (!reduce) {
+      if (!reduce && pulses.length) {
         ctx.lineWidth = 1.6;
         for (let i = 0; i < pulses.length; i++) {
           const p = pulses[i];
@@ -252,9 +268,41 @@ export default function ScrollReveal() {
     };
 
     const frame = (t) => {
-      readScroll();
-      if (progress > 0) draw(t); // nothing to draw until the circle appears
-      else last = t;
+      // Projects sets this once its white background covers the screen (and keeps it for the rest of the page)
+      const covered = root.dataset.cover === "white";
+      const y = window.scrollY;
+
+      if (covered !== lastCovered) {
+        lastCovered = covered;
+        overlay.style.visibility = covered ? "hidden" : "visible"; // hide the black circle
+        seenY = -1;
+        drawnY = -1;
+      }
+
+      if (covered) {
+        // Idle: nothing is drawn, only the light-mode state is applied once
+        if (seenY !== -2) {
+          readScroll(true);
+          seenY = -2;
+        }
+        last = t;
+      } else {
+        if (y !== seenY) {
+          seenY = y;
+          readScroll(false);
+        }
+        if (progress > 0) {
+          // On phones, only redraw when the page moved, at most ~30 times a second
+          const skip = lite && (y === drawnY || t - lastDraw < 33);
+          if (!skip) {
+            draw(t);
+            drawnY = y;
+            lastDraw = t;
+          }
+        } else {
+          last = t;
+        }
+      }
       raf = requestAnimationFrame(frame);
     };
 
@@ -272,21 +320,20 @@ export default function ScrollReveal() {
 
   return (
     <div
-    ref={overlayRef}
-    aria-hidden="true"
-    className="pointer-events-none fixed left-0 top-0 -z-10 w-screen bg-black"
-    style={{
-      height: "100lvh",
-      clipPath: "circle(0px at 100% 100%)",
-      willChange: "clip-path",
-    }}
-  >
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 h-full w-full"
-      style={{ opacity: LATTICE_OPACITY }}
-    />
-  </div>
-);
-  
+      ref={overlayRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed left-0 top-0 -z-10 w-screen bg-black"
+      style={{
+        height: "100lvh",
+        clipPath: "circle(0px at 100% 100%)",
+        willChange: "clip-path",
+      }}
+    >
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 h-full w-full"
+        style={{ opacity: LATTICE_OPACITY }}
+      />
+    </div>
+  );
 }
