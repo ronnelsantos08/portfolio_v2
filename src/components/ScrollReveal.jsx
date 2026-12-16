@@ -8,6 +8,7 @@ const SCREENS_TO_COVER = 2;   // scroll distance (in screen heights) for the cir
 const MAX_PAGE_SHARE = 0.5;   // never more than this share of the whole page (short pages)
 const TEXT_FLIP_AT = 0.6;     // progress at which text turns white
 const WAVE_SPEED = 0.0015;    // wave travel per scrolled pixel (lower = slower)
+const LATTICE_OPACITY = 0.6;  // dims the hex lattice so content stands out (lower = darker)
 
 export default function ScrollReveal() {
   const overlayRef = useRef(null);
@@ -271,16 +272,21 @@ export default function ScrollReveal() {
 
   return (
     <div
-      ref={overlayRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 -z-10 w-screen bg-black"
-      style={{
-        height: "100lvh",
-        clipPath: "circle(0px at 100% 100%)",
-        willChange: "clip-path",
-      }}
-    >
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-    </div>
-  );
+    ref={overlayRef}
+    aria-hidden="true"
+    className="pointer-events-none fixed left-0 top-0 -z-10 w-screen bg-black"
+    style={{
+      height: "100lvh",
+      clipPath: "circle(0px at 100% 100%)",
+      willChange: "clip-path",
+    }}
+  >
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 h-full w-full"
+      style={{ opacity: LATTICE_OPACITY }}
+    />
+  </div>
+);
+  
 }

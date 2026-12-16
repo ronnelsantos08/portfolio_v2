@@ -1,191 +1,397 @@
-// components/Projects.tsx
 "use client";
 
-import useEmblaCarousel from "embla-carousel-react";
-import Autoplay from "embla-carousel-autoplay";
-import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { forwardRef, useEffect, useRef, useState } from "react";
+import styles from "./Projects.module.css";
 
-interface ProjectItem {
+type Category =
+  | "Business Website"
+  | "Digital Invitation"
+  | "Portfolio Website"
+  | "Digital Product";
+
+interface Project {
+  category: Category;
   name: string;
   url: string;
-  description: string;
 }
 
-interface ProjectCategory {
-  id: number;
+interface PanelInfo {
+  kicker: string;
   title: string;
-  video: string;
-  items: ProjectItem[];
+  text: string;
+  tags: string[];
+  url: string;
 }
 
-const projects: ProjectCategory[] = [
-  {
-    id: 1,
-    title: "Business Website",
-    video: "/projects/project2.webm",
-    items: [
-      { name: "The JC Studios", url: "https://thejcstudios.com", description: "Professional website designed for photo and video studios Showcases creativity and quality. Focuses on visual storytelling.Core frontend tech (React, Vite, TypeScript) Content management (Contentful), APIs (Google Drive API, SMTP Email),UX & accessibility (Responsive Design, a11y),SEO and analytics (SEO Optimization,Testing and version control (Unit Testing, Git),Deployment and automation (CI/CD, Vercel Serverless Functions)Performance optimization " },
-      { name: "Pak and Go Restoration", url: "https://pakngo.com/", description: "A pixel-accurate, responsive website for a restoration services company, built from Figma designs." },
-      { name: "D1 Skin Care", url: "https://codechallenge-xi.vercel.app/", description: "Figma Design to HTML CSS JS with pixel perfect" },
-      { name: "T&G Travelers", url: "#", description: "Figma Design to HTML CSS JS with pixel perfect" },
-    ],
-  },
-  {
-    id: 2,
-    title: "Digital Invitation",
-    video: "/projects/project1.webm",
-    items: [
-      { name: "Wedding", url: "https://ourwedding-2rr6.vercel.app/", description: "Interactive digital wedding invitation with RSVP support." },
-      { name: "JC Wedding", url: "https://jcwedding.thejcstudios.com", description: "Custom digital invitation for mobile with animated backgrounds." },
-      { name: "Deanne and Ulysses", url: "http://ulyssesdeanne.thejcstudios.com/", description: "A custom mobile-friendly digital wedding invitation featuring animated backgrounds and interactive elements." },
-      { name: "Julian and Christine", url: "https://jcwedding.thejcstudios.com/", description: "A mobile-only digital wedding invitation with animated backgrounds." },
-      { name: "Tristan and Mara", url: "https://tmwedding.thejcstudios.com/", description: "A bespoke digital wedding invitation designed for mobile, enhanced with elegant animated backgrounds." },
-      { name: "Shen and Miel", url: "https://shenmiel.thejcstudios.com/", description: "A responsive mobile digital wedding invitation built with animated backgrounds and smooth interactions." },
-    ],
-  },
-  {
-    id: 3,
-    title: "Portfolio Website",
-    video: "/projects/project3.webm",
-    items: [
-      { name: "JC Portfolio", url: "/", description: "Personal portfolio website showcasing Photography projects and Event Coverage." },
-      { name: "Emerson Portfolio", url: "/", description: "Portfolio for Emerson featuring case studies and blog." },
-    ],
-  },
-  {
-    id: 4,
-    title: "Digital Product",
-    video: "/projects/project5.webm",
-    items: [
-      { name: "Logo and Banners", url: "/", description: "Landing page for digital app product with download links." },
-      { name: "Video Editing", url: "/", description: "Video Editing using Premiere Pro, Final Cut and Davinci Resolve." },
-    ],
-  },
+const categories: Category[] = [
+  "Business Website",
+  "Digital Invitation",
+  "Portfolio Website",
+  "Digital Product",
 ];
 
-export default function Projects() {
-  const [emblaRef, emblaApi] = useEmblaCarousel(
-    { loop: true, align: "center" },
-    [Autoplay({ delay: 4000 })]
-  );
-  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+const projects: Project[] = [
+  { category: "Business Website", name: "The JC Studios", url: "https://thejcstudios.com" },
+  { category: "Business Website", name: "Pak and Go Restoration", url: "https://pakngo.com/" },
+  { category: "Business Website", name: "D1 Skin Care", url: "https://codechallenge-xi.vercel.app/" },
+  { category: "Business Website", name: "T&G Travelers", url: "#" },
+  { category: "Digital Invitation", name: "Wedding", url: "https://ourwedding-2rr6.vercel.app/" },
+  { category: "Digital Invitation", name: "JC Wedding", url: "https://jcwedding.thejcstudios.com" },
+  { category: "Digital Invitation", name: "Deanne and Ulysses", url: "http://ulyssesdeanne.thejcstudios.com/" },
+  { category: "Digital Invitation", name: "Julian and Christine", url: "https://jcwedding.thejcstudios.com/" },
+  { category: "Digital Invitation", name: "Tristan and Mara", url: "https://tmwedding.thejcstudios.com/" },
+  { category: "Digital Invitation", name: "Shen and Miel", url: "https://shenmiel.thejcstudios.com/" },
+  { category: "Portfolio Website", name: "JC Portfolio", url: "/" },
+  { category: "Portfolio Website", name: "Emerson Portfolio", url: "/" },
+  { category: "Digital Product", name: "Logo and Banners", url: "/" },
+  { category: "Digital Product", name: "Video Editing", url: "/" },
+];
+
+// Featured projects shown beside the devices
+const TABLET_INFO: PanelInfo = {
+  kicker: "PROJECT 01 · BUSINESS WEBSITE",
+  title: "The JC Studios",
+  text: "Professional website designed for photo and video studios. It showcases creativity and quality, with a focus on visual storytelling.",
+  tags: ["React", "Vite", "TypeScript", "Contentful", "SEO", "Vercel"],
+  url: "https://thejcstudios.com",
+};
+
+const PHONE_INFO: PanelInfo = {
+  kicker: "PROJECT 02 · DIGITAL INVITATION",
+  title: "Shen and Miel",
+  text: "A responsive mobile digital wedding invitation built with animated backgrounds and smooth interactions.",
+  tags: ["Mobile-first", "Animated backgrounds", "Responsive"],
+  url: "https://shenmiel.thejcstudios.com/",
+};
+
+const STEPS = ["01 Tablet", "02 Mobile", "03 Details", "04 Archive"];
+
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a), 0, 1);
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+const easeInOut = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+/* ---------- Details panel (left or right) ---------- */
+const DetailPanel = forwardRef<HTMLElement, { info: PanelInfo; side: "left" | "right" }>(
+  function DetailPanel({ info, side }, ref) {
+    return (
+      <aside
+        ref={ref}
+        className={`${styles.panel} ${side === "left" ? styles.panelL : ""}`}
+      >
+        <span className={`${styles.k} ${styles.mono}`}>{info.kicker}</span>
+        <h2 className="font-russo">{info.title}</h2>
+        <p>{info.text}</p>
+        <ul className={styles.chips}>
+          {info.tags.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+        <a className={styles.cta} href={info.url} target="_blank" rel="noopener noreferrer">
+          See live site ↗
+        </a>
+      </aside>
+    );
+  }
+);
+
+/* ---------- Archive card ---------- */
+function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const live = /^https?:/.test(project.url);
 
   useEffect(() => {
-    if (!emblaApi) return;
-
-    const onSelect = () => setActiveIndex(emblaApi.selectedScrollSnap());
-
-    emblaApi.on("select", onSelect);
-    onSelect();
-
-    return (): void => {
-      emblaApi.off("select", onSelect);
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(true);
+      setSettled(true);
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout>;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0].isIntersecting) return;
+        setShown(true);
+        timer = setTimeout(() => setSettled(true), 1000); // drop the stagger delay so hover feels instant
+        io.disconnect();
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(timer);
     };
-  }, [emblaApi]);
+  }, []);
+
+  const body = (
+    <>
+      <span className={`${styles.n} ${styles.mono}`}>{String(index + 1).padStart(2, "0")}</span>
+      <span className={styles.nm}>{project.name}</span>
+      <span className={styles.ct}>{project.category}</span>
+      <span className={`${styles.st} ${live ? styles.live : ""}`}>
+        {live ? "Visit live ↗" : "Link coming soon"}
+      </span>
+    </>
+  );
 
   return (
-    <section id="projects" className="max-w-full md:max-w-6xl mx-auto px-6 lg:px-12 py-20">
-      <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4 text-gray-900 font-russo">My Projects</h2>
-      <p className="text-center text-lg sm:text-2xl text-gray-600 font-sans mb-12">
-        Here are some of the projects I&apos;ve worked on, showcasing my skills in web development, front-end design, and digital solutions. Each project reflects my focus on creating clean, functional, and user-friendly digital products..
-      </p>
+    <div
+      ref={ref}
+      className={`${styles.pc} ${shown ? styles.shown : ""}`}
+      style={{ transitionDelay: settled ? "0s" : `${(index % 4) * 90}ms` }}
+    >
+      {live ? (
+        <a href={project.url} target="_blank" rel="noopener noreferrer" className={styles.pcInner}>
+          {body}
+        </a>
+      ) : (
+        <div className={styles.pcInner}>{body}</div>
+      )}
+    </div>
+  );
+}
 
-      {/* Carousel */}
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className="flex">
-          {projects.map((project, i) => (
-            <div
-              key={project.id}
-              className={`flex-[0_0_80%] sm:flex-[0_0_60%] md:flex-[0_0_40%] px-4 transition-all duration-500 cursor-pointer ${
-                activeIndex === i
-                  ? "scale-100 opacity-100 z-10"
-                  : "scale-90 opacity-50 z-0"
-              }`}
-              onClick={() => setSelectedCategory(project)}
-            >
-              <div className="project-card bg-white rounded-xl shadow-lg p-4">
-                <h2 className="text-xl text-orange-600 font-mono mb-3">{project.title}</h2>
-                <video
-                  src={project.video}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="metadata"
-                  className="w-full h-48 object-cover rounded-lg"
-                />
+/* ---------- Section ---------- */
+export default function Projects() {
+  const [filter, setFilter] = useState<"all" | Category>("all");
+
+  const storyRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const fxRef = useRef<HTMLDivElement>(null);
+  const tabRef = useRef<HTMLDivElement>(null);
+  const phoRef = useRef<HTMLDivElement>(null);
+  const tabVideoRef = useRef<HTMLVideoElement>(null);
+  const phoVideoRef = useRef<HTMLVideoElement>(null);
+  const panelLRef = useRef<HTMLElement>(null);
+  const panelRRef = useRef<HTMLElement>(null);
+  const hintRef = useRef<HTMLSpanElement>(null);
+  const endRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLElement>(null);
+  const pctRef = useRef<HTMLSpanElement>(null);
+  const stepsRef = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const story = storyRef.current;
+    const fx = fxRef.current;
+    const tab = tabRef.current;
+    const pho = phoRef.current;
+    const tabV = tabVideoRef.current;
+    const phoV = phoVideoRef.current;
+    const panelL = panelLRef.current;
+    const panelR = panelRRef.current;
+    const hint = hintRef.current;
+    const end = endRef.current;
+    const bar = barRef.current;
+    const pct = pctRef.current;
+    const stepsEl = stepsRef.current;
+    if (!story || !fx || !tab || !pho || !tabV || !phoV || !panelL || !panelR || !hint || !end || !bar || !pct || !stepsEl) return;
+
+    const spin = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
+    let ticking = false;
+    let lastStep = -1;
+    let tabPlaying = false;
+    let phoPlaying = false;
+
+    const setPlaying = (v: HTMLVideoElement, want: boolean, now: boolean) => {
+      if (want === now) return now;
+      if (want) v.play().catch(() => {});
+      else v.pause();
+      return want;
+    };
+
+    const update = () => {
+      ticking = false;
+      const vh = window.innerHeight;
+      const vw = window.innerWidth;
+      const narrow = vw < 760;
+      const r = story.getBoundingClientRect();
+      const p = clamp(-r.top / (r.height - vh), 0, 1);
+
+      /* Tablet: spins in fast, slows to a stop, slides right to make room
+         for the left panel, keeps tilting gently, then drops away */
+      const t1 = easeOut(seg(p, 0, 0.22));
+      const sh = easeInOut(seg(p, 0.2, 0.3));
+      const ex = easeInOut(seg(p, 0.42, 0.56));
+      const hold = seg(p, 0.18, 0.44);
+      const tRy = (1 - t1) * 540 * spin - 12 + Math.sin(hold * Math.PI * 1.5) * 9 * spin;
+      const tRx = 8 + ex * 40 - Math.sin(hold * Math.PI) * 5 * spin;
+      const tx = narrow ? 0 : sh * vw * 0.17;
+      const ty = ex * vh * 1.2 + (narrow ? -sh * vh * 0.22 : 0);
+      const tScale = (0.45 + 0.55 * t1) * (1 - sh * (narrow ? 0.14 : 0.22));
+      tab.style.opacity = String(clamp(t1 * 2.5, 0, 1) * (1 - ex * 0.5));
+      tab.style.transform = `translate(-50%,-50%) translate3d(${tx}px,${ty}px,${-700 * (1 - t1)}px) rotateX(${tRx}deg) rotateY(${tRy}deg) scale(${tScale})`;
+      tab.style.setProperty("--gx", String(clamp(tRy, -60, 60) * 1.5));
+      tab.style.setProperty("--z", String(1 + 0.12 * easeInOut(seg(p, 0.2, 0.42))));
+
+      /* Phone: rises, spins slowly to rest, swings left (up on small screens),
+         then keeps tilting gently */
+      const rise = easeInOut(seg(p, 0.46, 0.62));
+      const t4 = easeOut(seg(p, 0.46, 0.68));
+      const mv = easeInOut(seg(p, 0.68, 0.8));
+      const holdP = seg(p, 0.8, 0.93);
+      const pRy = (1 - t4) * -540 * spin - 16 + 32 * mv + Math.sin(holdP * Math.PI * 1.5) * 7 * spin;
+      const pRx = 6 + Math.sin(holdP * Math.PI) * 4 * spin;
+      const base = (0.7 + 0.3 * rise) * (1 - mv * 0.1) * (narrow ? 0.78 : 1);
+      const px = narrow ? 0 : -mv * vw * 0.24;
+      const py = (1 - rise) * vh + (narrow ? -mv * vh * 0.2 : 0);
+      pho.style.opacity = String(seg(p, 0.46, 0.52));
+      pho.style.transform = `translate(-50%,-50%) translate3d(${px}px,${py}px,0) rotateX(${pRx}deg) rotateY(${pRy}deg) scale(${base})`;
+      pho.style.setProperty("--gx", String(clamp(pRy, -60, 60) * 1.5));
+      pho.style.setProperty("--z", String(1 + 0.08 * mv));
+
+      panelL.classList.toggle(styles.on, p > 0.24 && p < 0.42);
+      panelR.classList.toggle(styles.on, p > 0.72 && p < 0.93);
+
+      const out = easeInOut(seg(p, 0.88, 1));
+      fx.style.opacity = String(1 - out);
+      fx.style.transform = `translateY(${-out * 8}vh)`;
+
+      hint.classList.toggle(styles.gone, p >= 0.03);
+      end.style.opacity = p > 0.92 ? "1" : "0";
+      bar.style.width = `${p * 100}%`;
+      pct.textContent = String(Math.round(p * 100)).padStart(3, "0");
+
+      const si = p < 0.42 ? 0 : p < 0.7 ? 1 : p < 0.9 ? 2 : 3;
+      if (si !== lastStep) {
+        Array.from(stepsEl.children).forEach((li, i) => li.classList.toggle(styles.on, i === si));
+        lastStep = si;
+      }
+
+      // Only decode the video that is on screen
+      tabPlaying = setPlaying(tabV, p < 0.58, tabPlaying);
+      phoPlaying = setPlaying(phoV, p > 0.44 && p < 0.93, phoPlaying);
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const visible = filter === "all" ? projects : projects.filter((p) => p.category === filter);
+
+  return (
+    <section id="projects" className="keep-color w-full">
+      <div className={styles.root}>
+        {/* ---------- Scroll story ---------- */}
+        <div ref={storyRef} className={styles.story}>
+          <div ref={stageRef} className={styles.stage}>
+            <div className={styles.frame} />
+
+            <header className={`${styles.hud} ${styles.mono}`}>
+              <span>◢ Portfolio // Projects</span>
+              <ol ref={stepsRef} className={styles.steps}>
+                {STEPS.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ol>
+            </header>
+
+            <div ref={fxRef} className={styles.fx}>
+              {/* Tablet */}
+              <div ref={tabRef} className={`${styles.dev} ${styles.tablet}`} aria-hidden="true">
+                <div className={styles.face}>
+                  <div className={styles.screen}>
+                    <video
+                      ref={tabVideoRef}
+                      className={styles.vid}
+                      src="/projects/project2.webm"
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                    />
+                    <div className={styles.glare} />
+                  </div>
+                </div>
+                <div className={styles.back} />
               </div>
+
+              {/* Phone */}
+              <div ref={phoRef} className={`${styles.dev} ${styles.phone}`} aria-hidden="true">
+                <div className={styles.face}>
+                  <div className={styles.notch} />
+                  <div className={styles.screen}>
+                    <video
+                      ref={phoVideoRef}
+                      className={styles.vid}
+                      src="/projects/project1.webm"
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                    />
+                    <div className={styles.glare} />
+                  </div>
+                </div>
+                <div className={styles.back} />
+              </div>
+
+              <DetailPanel ref={panelLRef} info={TABLET_INFO} side="left" />
+              <DetailPanel ref={panelRRef} info={PHONE_INFO} side="right" />
             </div>
-          ))}
+
+            <span ref={hintRef} className={`${styles.hint} ${styles.mono}`}>Scroll ▾</span>
+            <span ref={endRef} className={`${styles.end} ${styles.mono}`} style={{ opacity: 0 }}>
+              All projects ↓
+            </span>
+            <span ref={pctRef} className={`${styles.pct} ${styles.mono}`}>000</span>
+            <div className={styles.bar}>
+              <i ref={barRef} />
+            </div>
+          </div>
+        </div>
+
+        {/* ---------- All projects ---------- */}
+        <div className={styles.archive}>
+          <h2 className="font-russo">All projects</h2>
+          <p className={styles.lead}>
+            {projects.length} projects across websites, invitations, portfolios and digital products.
+          </p>
+
+          <div className={styles.filters} role="group" aria-label="Filter projects">
+            {(["all", ...categories] as const).map((key) => {
+              const n = key === "all" ? projects.length : projects.filter((p) => p.category === key).length;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={styles.fbtn}
+                  aria-pressed={filter === key}
+                  onClick={() => setFilter(key)}
+                >
+                  {key === "all" ? "All" : key}
+                  <span className={styles.fn}>{n}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className={styles.count} aria-live="polite">
+            Showing {visible.length} project{visible.length === 1 ? "" : "s"}
+          </p>
+
+          <div className={styles.grid}>
+            {visible.map((p, i) => (
+              <ProjectCard key={p.name} project={p} index={i} />
+            ))}
+          </div>
         </div>
       </div>
-
-      {/* Modal (rendered on document.body so page effects don't touch it) */}
-      {selectedCategory &&
-        createPortal(
-          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[100] p-6">
-            <div
-              className="bg-white rounded-xl max-w-3xl w-full h-[90vh] overflow-y-auto p-6 relative
-                         transform scale-90 opacity-0 transition-all duration-300 ease-out
-                         animate-modal-open"
-            >
-              <button
-                onClick={() => setSelectedCategory(null)}
-                aria-label="Close"
-                className="absolute top-4 right-4 text-orange-500 hover:text-purple-400"
-              >
-                <X size={24} />
-              </button>
-
-              {/* Category Video */}
-              <h2 className="text-2xl font-bold mb-4 text-gray-800">{selectedCategory.title}</h2>
-              <video
-                src={selectedCategory.video}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                className="w-full h-64 object-cover rounded-lg mb-6"
-              />
-
-              {/* List of projects */}
-              <div className="space-y-4">
-                {selectedCategory.items.map((item, idx) => (
-                  <details key={idx} className="group shadow-2xl rounded overflow-hidden">
-                    <summary className="cursor-pointer text-lg font-mono px-4 py-3 bg-orange-300 hover:bg-purple-300 transition flex justify-between items-center">
-                      <span>{item.name}</span>
-                      <span className="ml-2 text-xl font-bold text-gray-800 transition-all duration-300 group-open:rotate-180">
-                        <span className="group-open:hidden">+</span>
-                        <span className="hidden group-open:inline">−</span>
-                      </span>
-                    </summary>
-
-                    <div
-                      className="px-4 py-3 text-gray-700 origin-top scale-95 opacity-0 max-h-0
-                                 transition-all duration-500 ease-in-out
-                                 group-open:scale-100 group-open:opacity-100 group-open:max-h-[500px]"
-                    >
-                      <p className="mb-3">{item.description}</p>
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="menu-link inline-block px-4 py-2 bg-orange-400 !text-black text-sm font-semibold rounded hover:bg-purple-400 transition"
-                      >
-                        See Live
-                      </a>
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
     </section>
   );
 }
