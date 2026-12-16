@@ -11,8 +11,15 @@ const services = [
   { title: "Freelancing Service", description: "I offer a range of freelancing services to help businesses and individuals with their digital needs." },
 ];
 
-function ServiceCard({ service }: { service: { title: string; description: string } }) {
-  const [flipped, setFlipped] = useState(false);
+function ServiceCard({
+  service,
+  flipped,
+  onToggle,
+}: {
+  service: { title: string; description: string };
+  flipped: boolean;
+  onToggle: () => void;
+}) {
   const tiltRef = useRef<HTMLDivElement>(null);
   const MAX = 12; // max tilt in degrees
 
@@ -31,36 +38,51 @@ function ServiceCard({ service }: { service: { title: string; description: strin
     tiltRef.current.style.transform = "rotateX(0deg) rotateY(0deg)";
   };
 
+  const hidden = {
+    backfaceVisibility: "hidden" as const,
+    WebkitBackfaceVisibility: "hidden" as const,
+  };
+
   return (
     <div
       role="button"
       tabIndex={0}
       aria-pressed={flipped}
-      onClick={() => setFlipped((f) => !f)}
+      onClick={onToggle}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          setFlipped((f) => !f);
+          onToggle();
         }
       }}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      className="h-60 cursor-pointer [perspective:900px] focus-visible:outline-2 focus-visible:outline-indigo-500"
+      className="h-60 cursor-pointer focus-visible:outline-2 focus-visible:outline-indigo-500"
+      style={{ perspective: "900px" }}
     >
-      <div ref={tiltRef} className="h-full w-full [transform-style:preserve-3d]">
+      <div ref={tiltRef} className="h-full w-full" style={{ transformStyle: "preserve-3d" }}>
         <div
-          className={`relative h-full w-full transition-transform duration-700 [transform-style:preserve-3d] ${
-            flipped ? "[transform:rotateY(180deg)]" : ""
-          }`}
+          className="relative h-full w-full"
+          style={{
+            transformStyle: "preserve-3d",
+            transition: "transform 0.7s cubic-bezier(.2,.8,.2,1)",
+            transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+          }}
         >
           {/* Front */}
-          <div className="absolute inset-0 flex flex-col justify-center gap-2 p-6 bg-orange-100/20 border border-orange-100 rounded-xl shadow [backface-visibility:hidden]">
+          <div
+            className="absolute inset-0 flex flex-col justify-center gap-2 p-6 bg-orange-100/20 border border-orange-100 rounded-xl shadow"
+            style={hidden}
+          >
             <h3 className="text-md sm:text-xl font-bold font-mono text-orange-600">{service.title}</h3>
             <p className="text-sm text-gray-500">Click to flip</p>
           </div>
 
-          {/* Back */}
-          <div className="keep-color absolute inset-0 flex flex-col justify-center gap-2 p-6 bg-orange-400 text-gray-900 rounded-xl shadow [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          {/* Back (active card) */}
+          <div
+            className="keep-color absolute inset-0 flex flex-col justify-center gap-2 p-6 rounded-xl border border-white/40 text-gray-900 bg-gradient-to-br from-orange-400 via-orange-300 to-purple-400 shadow-[0_0_35px_rgba(251,146,60,0.55)]"
+            style={{ ...hidden, transform: "rotateY(180deg)" }}
+          >
             <h4 className="text-md sm:text-xl font-bold font-mono">{service.title}</h4>
             <p className="text-sm sm:text-base">{service.description}</p>
           </div>
@@ -76,13 +98,21 @@ export default function Services() {
     threshold: 0.3,
   });
 
+  // One card is always active (flipped). 0 = first card.
+  const [activeIndex, setActiveIndex] = useState(0);
+
   return (
     <section id="services" className="pb-10 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse lg:flex-row gap-12">
         {/* Left Side: Service Boxes */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 flex-1 border-2 border-gray-100 shadow-2xl p-10 rounded bg-gray-100">
-          {services.map((service) => (
-            <ServiceCard key={service.title} service={service} />
+          {services.map((service, i) => (
+            <ServiceCard
+              key={service.title}
+              service={service}
+              flipped={activeIndex === i}
+              onToggle={() => setActiveIndex(i)}
+            />
           ))}
         </div>
 
