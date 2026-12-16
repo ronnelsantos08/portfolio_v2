@@ -50,18 +50,18 @@ const projects: Project[] = [
 // Featured projects shown beside the devices
 const TABLET_INFO: PanelInfo = {
   kicker: "PROJECT 01 · BUSINESS WEBSITE",
+  title: "Pak and Go Restoration",
+  text: "A clean, professional website for a restoration business, built to build trust quickly and make it easy for customers to get in touch.",
+  tags: ["Responsive", "Business website", "SEO"],
+  url: "https://pakngo.com/",
+};
+
+const PHONE_INFO: PanelInfo = {
+  kicker: "PROJECT 02 · BUSINESS WEBSITE",
   title: "The JC Studios",
   text: "Professional website designed for photo and video studios. It showcases creativity and quality, with a focus on visual storytelling.",
   tags: ["React", "Vite", "TypeScript", "Contentful", "SEO", "Vercel"],
   url: "https://thejcstudios.com",
-};
-
-const PHONE_INFO: PanelInfo = {
-  kicker: "PROJECT 02 · DIGITAL INVITATION",
-  title: "Shen and Miel",
-  text: "A responsive mobile digital wedding invitation built with animated backgrounds and smooth interactions.",
-  tags: ["Mobile-first", "Animated backgrounds", "Responsive"],
-  url: "https://shenmiel.thejcstudios.com/",
 };
 
 const STEPS = ["01 Tablet", "02 Mobile", "03 Details", "04 Archive"];
@@ -165,8 +165,10 @@ export default function Projects() {
   const fxRef = useRef<HTMLDivElement>(null);
   const tabRef = useRef<HTMLDivElement>(null);
   const phoRef = useRef<HTMLDivElement>(null);
-  const tabVideoRef = useRef<HTMLVideoElement>(null);
-  const phoVideoRef = useRef<HTMLVideoElement>(null);
+  const tabScreenRef = useRef<HTMLDivElement>(null);
+  const phoScreenRef = useRef<HTMLDivElement>(null);
+  const tabImgRef = useRef<HTMLImageElement>(null);
+  const phoImgRef = useRef<HTMLImageElement>(null);
   const panelLRef = useRef<HTMLElement>(null);
   const panelRRef = useRef<HTMLElement>(null);
   const hintRef = useRef<HTMLSpanElement>(null);
@@ -180,8 +182,10 @@ export default function Projects() {
     const fx = fxRef.current;
     const tab = tabRef.current;
     const pho = phoRef.current;
-    const tabV = tabVideoRef.current;
-    const phoV = phoVideoRef.current;
+    const tabScreen = tabScreenRef.current;
+    const phoScreen = phoScreenRef.current;
+    const tabImg = tabImgRef.current;
+    const phoImg = phoImgRef.current;
     const panelL = panelLRef.current;
     const panelR = panelRRef.current;
     const hint = hintRef.current;
@@ -189,19 +193,17 @@ export default function Projects() {
     const bar = barRef.current;
     const pct = pctRef.current;
     const stepsEl = stepsRef.current;
-    if (!story || !fx || !tab || !pho || !tabV || !phoV || !panelL || !panelR || !hint || !end || !bar || !pct || !stepsEl) return;
+    if (!story || !fx || !tab || !pho || !tabScreen || !phoScreen || !tabImg || !phoImg || !panelL || !panelR || !hint || !end || !bar || !pct || !stepsEl) return;
 
     const spin = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
     let ticking = false;
     let lastStep = -1;
-    let tabPlaying = false;
-    let phoPlaying = false;
 
-    const setPlaying = (v: HTMLVideoElement, want: boolean, now: boolean) => {
-      if (want === now) return now;
-      if (want) v.play().catch(() => {});
-      else v.pause();
-      return want;
+    /* Pan a tall screenshot inside its screen. k = 0 shows the top, k = 1 the bottom.
+       offsetHeight / clientHeight ignore the 3D transforms, so this stays accurate. */
+    const pan = (img: HTMLImageElement, screen: HTMLElement, k: number) => {
+      const extra = Math.max(0, img.offsetHeight - screen.clientHeight);
+      img.style.transform = `translate3d(0,${-extra * k}px,0)`;
     };
 
     const update = () => {
@@ -244,6 +246,10 @@ export default function Projects() {
       pho.style.setProperty("--gx", String(clamp(pRy, -60, 60) * 1.5));
       pho.style.setProperty("--z", String(1 + 0.08 * mv));
 
+      /* Screenshots scroll top to bottom while their device is on screen */
+      pan(tabImg, tabScreen, easeInOut(seg(p, 0.1, 0.5)));
+      pan(phoImg, phoScreen, easeInOut(seg(p, 0.56, 0.92)));
+
       panelL.classList.toggle(styles.on, p > 0.24 && p < 0.42);
       panelR.classList.toggle(styles.on, p > 0.72 && p < 0.93);
 
@@ -261,10 +267,6 @@ export default function Projects() {
         Array.from(stepsEl.children).forEach((li, i) => li.classList.toggle(styles.on, i === si));
         lastStep = si;
       }
-
-      // Only decode the video that is on screen
-      tabPlaying = setPlaying(tabV, p < 0.58, tabPlaying);
-      phoPlaying = setPlaying(phoV, p > 0.44 && p < 0.93, phoPlaying);
     };
 
     const onScroll = () => {
@@ -274,10 +276,16 @@ export default function Projects() {
       }
     };
 
+    // Image height is unknown until it loads, so re-run the layout math then
+    tabImg.addEventListener("load", onScroll);
+    phoImg.addEventListener("load", onScroll);
+
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      tabImg.removeEventListener("load", onScroll);
+      phoImg.removeEventListener("load", onScroll);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -303,39 +311,43 @@ export default function Projects() {
             </header>
 
             <div ref={fxRef} className={styles.fx}>
-              {/* Tablet */}
+              {/* Tablet: Pak and Go */}
               <div ref={tabRef} className={`${styles.dev} ${styles.tablet}`} aria-hidden="true">
                 <div className={styles.face}>
-                  <div className={styles.screen}>
-                    <video
-                      ref={tabVideoRef}
-                      className={styles.vid}
-                      src="/projects/project2.webm"
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                    />
+                  <div ref={tabScreenRef} className={styles.screen}>
+                    <div className={styles.zoom}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        ref={tabImgRef}
+                        className={styles.shot}
+                        src="/projects/pakngo.png"
+                        alt=""
+                        decoding="async"
+                        draggable={false}
+                      />
+                    </div>
                     <div className={styles.glare} />
                   </div>
                 </div>
                 <div className={styles.back} />
               </div>
 
-              {/* Phone */}
+              {/* Phone: The JC Studios */}
               <div ref={phoRef} className={`${styles.dev} ${styles.phone}`} aria-hidden="true">
                 <div className={styles.face}>
                   <div className={styles.notch} />
-                  <div className={styles.screen}>
-                    <video
-                      ref={phoVideoRef}
-                      className={styles.vid}
-                      src="/projects/project1.webm"
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                    />
+                  <div ref={phoScreenRef} className={styles.screen}>
+                    <div className={styles.zoom}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        ref={phoImgRef}
+                        className={styles.shot}
+                        src="/projects/jcstudio.png"
+                        alt=""
+                        decoding="async"
+                        draggable={false}
+                      />
+                    </div>
                     <div className={styles.glare} />
                   </div>
                 </div>

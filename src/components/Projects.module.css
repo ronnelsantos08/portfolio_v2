@@ -63,7 +63,8 @@
     box-shadow: 0 0 24px var(--or), inset 0 0 18px rgba(251, 146, 60, 0.5);
   }
   .screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--r) - 12px); background: #000; }
-  .vid { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--z, 1)); }
+  .zoom { width: 100%; height: 100%; transform: scale(var(--z, 1)); }
+  .shot { display: block; width: 100%; height: auto; will-change: transform; user-select: none; -webkit-user-drag: none; pointer-events: none; }
   .glare {
     position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
     transform: translateX(calc(var(--gx, 0) * 1%));
