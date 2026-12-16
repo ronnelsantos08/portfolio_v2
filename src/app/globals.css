@@ -387,21 +387,7 @@ html.reveal-dark main .bg-gray-200 {
   border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
-/* Services: outer box + cards */
-#services [class*="bg-gray-100"],
-#services [class*="bg-orange-100"] {
-  transition: background-color 0.4s ease, border-color 0.4s ease;
-}
 
-html.reveal-dark #services [class*="bg-gray-100"] {
-  background-color: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
-}
-
-html.reveal-dark #services [class*="bg-orange-100"] {
-  background-color: rgba(251, 146, 60, 0.15) !important; /* soft orange glow */
-  border-color: rgba(251, 146, 60, 0.4) !important;
-}
 
 /* ---------- Experience timeline (dark mode) ---------- */
 html.reveal-dark #experience .exp-card {

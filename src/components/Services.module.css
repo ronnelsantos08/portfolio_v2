@@ -1,0 +1,104 @@
+.root {
+    --or: #fb923c; --pu: #a855f7; --ink: #eef0fa; --mut: #8d95b6; --bg: #05060b;
+    width: 100%; color: var(--ink);
+  }
+  .track { position: relative; }
+  
+  /* ---------- Pinned stage ---------- */
+  .stage {
+    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    perspective: 900px; perspective-origin: 50% 48%;
+    background:
+      radial-gradient(60% 50% at 50% 48%, rgba(168, 85, 247, 0.16), transparent 70%),
+      radial-gradient(40% 35% at 50% 48%, rgba(251, 146, 60, 0.1), transparent 70%),
+      var(--bg);
+  }
+  .stars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .world { position: absolute; inset: 0; z-index: 1; transform-style: preserve-3d; will-change: transform; }
+  .vignette {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 48%, transparent 40%, rgba(5, 6, 11, 0.7) 75%, var(--bg) 100%);
+  }
+  
+  /* ---------- Rings ---------- */
+  /* The wrapper carries the glow; the inner element is the masked ring with a small gap. */
+  .ring {
+    position: absolute; left: 50%; top: 48%; width: var(--d); height: var(--d); border-radius: 50%;
+    visibility: hidden; will-change: transform, opacity;
+    box-shadow: 0 0 26px rgba(251, 146, 60, 0.3), inset 0 0 26px rgba(168, 85, 247, 0.2);
+  }
+  .ring i {
+    position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(251, 146, 60, 0.65);
+    -webkit-mask: conic-gradient(#000 0 328deg, transparent 328deg 360deg);
+    mask: conic-gradient(#000 0 328deg, transparent 328deg 360deg);
+  }
+  .alt { box-shadow: 0 0 26px rgba(168, 85, 247, 0.3), inset 0 0 26px rgba(251, 146, 60, 0.18); }
+  .alt i { border-style: dashed; border-color: rgba(168, 85, 247, 0.7); }
+  
+  /* ---------- Cards ---------- */
+  .card {
+    --ox: -13vw; --ry: 9deg; --lit: 0;
+    position: absolute; left: 50%; top: 48%; width: min(460px, 86vw);
+    display: grid; gap: 0.85rem; padding: 1.8rem 1.8rem 1.6rem; border-radius: 16px;
+    transform: translate3d(calc(-50% + var(--ox)), -50%, var(--z)) rotateY(var(--ry));
+    background: linear-gradient(160deg, rgba(30, 22, 44, 0.93), rgba(8, 8, 16, 0.9));
+    border: 1px solid rgba(251, 146, 60, calc(0.25 + var(--lit) * 0.65));
+    box-shadow:
+      0 0 calc(var(--lit) * 46px) rgba(251, 146, 60, calc(var(--lit) * 0.42)),
+      0 0 calc(var(--lit) * 90px) rgba(168, 85, 247, calc(var(--lit) * 0.25)),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    visibility: hidden; pointer-events: none; will-change: transform, opacity;
+  }
+  .odd { --ox: 13vw; --ry: -9deg; }
+  /* L-shaped corner brackets */
+  .card::before, .card::after { content: ""; position: absolute; width: 22px; height: 22px; pointer-events: none; }
+  .card::before { top: -1px; left: -1px; border-top: 2px solid var(--or); border-left: 2px solid var(--or); border-top-left-radius: 16px; }
+  .card::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--or); border-right: 2px solid var(--or); border-bottom-right-radius: 16px; }
+  
+  .idx { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.2em; color: var(--or); }
+  .title {
+    margin: 0; font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.1; color: var(--ink);
+    text-shadow: 0 0 calc(var(--lit) * 18px) rgba(251, 146, 60, 0.5);
+  }
+  .desc { margin: 0; color: var(--mut); line-height: 1.6; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+  .chips li {
+    font: 600 0.74rem/1 ui-monospace, Menlo, Consolas, monospace; padding: 0.35rem 0.7rem; border-radius: 99px;
+    color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.55);
+  }
+  .btn {
+    justify-self: start; display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.2rem;
+    padding: 0.7rem 1.4rem; border-radius: 99px; text-decoration: none; font-weight: 700; color: #05060b; background: var(--or);
+    box-shadow: 0 0 24px rgba(251, 146, 60, 0.5); pointer-events: none;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+  .active .btn { pointer-events: auto; }
+  .btn:hover, .btn:focus-visible { background: var(--pu); color: #fff; transform: translateY(-2px); }
+  .btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  
+  /* ---------- Heading + HUD ---------- */
+  .head {
+    position: absolute; z-index: 3; display: grid; gap: 0.4rem; pointer-events: none;
+    top: calc(env(safe-area-inset-top, 0px) + 24px); left: max(24px, env(safe-area-inset-left, 0px));
+  }
+  .kicker { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.2em; color: var(--or); text-transform: uppercase; }
+  .h { margin: 0; font-size: clamp(1.8rem, 5vw, 3.2rem); line-height: 1.05; color: var(--ink); }
+  .hud {
+    position: absolute; z-index: 3; display: grid; justify-items: end; gap: 0.35rem; text-align: right; pointer-events: none;
+    right: max(24px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  }
+  .hudLabel { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.22em; color: var(--mut); }
+  .hudNum {
+    font-size: clamp(3rem, 8vw, 5.5rem); line-height: 0.9; color: #fff;
+    text-shadow: 0 0 18px rgba(251, 146, 60, 0.8), 0 0 42px rgba(168, 85, 247, 0.5);
+  }
+  .hudName { font: 600 12px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.08em; color: var(--or); }
+  .hudBar { width: 160px; height: 2px; margin-top: 0.3rem; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+  .hudBar i { display: block; width: 100%; height: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, var(--or), var(--pu)); }
+  
+  @media (max-width: 759px) {
+    .card, .odd { --ox: 0px; --ry: 0deg; padding: 1.4rem 1.4rem 1.3rem; }
+    .hudBar { width: 110px; }
+  }
