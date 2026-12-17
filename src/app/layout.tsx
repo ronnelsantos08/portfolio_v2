@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL("https://ronnelsantos.vercel.app/"),
   verification: {
-    google: "hXad928N_Fbw9v8giZ9hObYm3JF3JmV-WmjMUPLrsgY",
+    google: "qcKP_9yXsgyoJ-AvtAJZbInpc7MnqqR_qDENFEQ9Cx4",
   },
   appleWebApp: {
     title: "WebWorks",
