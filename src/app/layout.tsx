@@ -1,5 +1,6 @@
+
 // src/app/layout.tsx
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Navbar from "@/components/Navbar";
 import "./globals.css";
 import SpotlightGrid from "@/components/SpotLightGrid";
@@ -9,103 +10,142 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 
 const alumni = Alumni_Sans_Pinstripe({
-  weight: "400", // this font only has 400
-  style: ["normal", "italic"], // include italics
+  weight: "400",
+  style: ["normal", "italic"],
   subsets: ["latin"],
   variable: "--font-alumni",
 });
 
 const russo = Russo_One({
-  weight: "400", // Russo One only comes in 400
+  weight: "400",
   subsets: ["latin"],
   variable: "--font-russo",
 });
 
 export const metadata: Metadata = {
-  title: "WebWorks | Intelligent Web Solutions",
+  metadataBase: new URL("https://ronnelsantos.vercel.app"),
+
+  title: {
+    default: "WebWorks | Intelligent Web Solutions",
+    template: "%s | WebWorks",
+  },
+
   description:
-    "Empowering Your Business Through Intelligent Web Solutions. We push boundaries to deliver exceptional results for clients and partners.",
+    "WebWorks – Intelligent Web Solutions creates modern, responsive websites, personal portfolios, business websites, and custom digital experiences for individuals and businesses.",
+
+  applicationName: "WebWorks",
+
   authors: [{ name: "Ronnel Santos" }],
+
+  creator: "Ronnel Santos",
+  publisher: "WebWorks",
+
+  keywords: [
+    "WebWorks",
+    "WebWorks Intelligent Web Solutions",
+    "WebWorks Philippines",
+    "Web Development",
+    "Website Development",
+    "Business Website Development",
+    "Personal Portfolio Website",
+    "Custom Web Applications",
+    "Digital Solutions",
+    "Ronnel Santos",
+  ],
+
+  alternates: {
+    canonical: "/",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+
   icons: {
     icon: [
       { url: "/favicon.ico", type: "image/x-icon" },
       { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
       { url: "/favicon.svg", type: "image/svg+xml" },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180" },
+    ],
     other: [
-      { rel: "manifest", url: "/site.webmanifest" } 
+      { rel: "manifest", url: "/site.webmanifest" },
     ],
   },
+
   openGraph: {
     title: "WebWorks | Intelligent Web Solutions",
     description:
-      "Empowering Your Business Through Intelligent Web Solutions. We consistently deliver exceptional results.",
+      "Modern websites and practical digital solutions for individuals and businesses. Explore WebWorks by Ronnel Santos.",
     url: "https://ronnelsantos.vercel.app/",
-    siteName: "WebWorks",
+    siteName: "WebWorks – Intelligent Web Solutions",
     images: [
       {
-        url: "https://ronnelsantos.vercel.app/banner.webp",
+        url: "/banner.webp",
+        width: 1200,
+        height: 630,
+        alt: "WebWorks – Intelligent Web Solutions",
       },
     ],
+    locale: "en_PH",
     type: "website",
   },
-  metadataBase: new URL("https://ronnelsantos.vercel.app/"),
+
+  twitter: {
+    card: "summary_large_image",
+    title: "WebWorks | Intelligent Web Solutions",
+    description:
+      "Modern websites and digital solutions for individuals and businesses.",
+    images: ["/banner.webp"],
+  },
+
   verification: {
     google: "qcKP_9yXsgyoJ-AvtAJZbInpc7MnqqR_qDENFEQ9Cx4",
   },
+
   appleWebApp: {
     title: "WebWorks",
   },
 };
 
-export const viewport = {
+export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
       data-scroll-behavior="smooth"
       className={`${alumni.variable} ${russo.variable}`}
     >
-      <head>
-        {/* Favicon set */}
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="32x32"
-          href="/favicon-32x32.png"
-        />
-        <link
-          rel="icon"
-          type="image/png"
-          sizes="16x16"
-          href="/favicon-16x16.png"
-        />
+      <body className="relative bg-gray-50 interactive-bg overflow-y-auto">
+        <SpotlightGrid />
+        <Navbar />
 
-        {/* Apple icons */}
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="apple-mobile-web-app-title" content="Webworks" />
-
-        {/* PWA manifest */}
-        <link rel="manifest" href="/site.webmanifest" />
-
-        {/* Manual meta description (for Lighthouse fallback) */}
-        <meta
-          name="description"
-          content="Empowering Your Business Through Intelligent Web Solutions. We push boundaries to deliver exceptional results for clients and partners."
-        />
+        <main>{children}</main>
 
         {/* Google Analytics */}
         <Script
           strategy="afterInteractive"
           src="https://www.googletagmanager.com/gtag/js?id=G-WVSCWYWTWB"
         />
+
         <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
@@ -114,12 +154,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             gtag('config', 'G-WVSCWYWTWB');
           `}
         </Script>
-      </head>
-      <body className="relative bg-gray-50 interactive-bg overflow-y-auto">
-        <SpotlightGrid />
-        <Navbar />
-        <main>{children}</main>
+
+        {/* Vercel Analytics */}
         <Analytics />
+
+        {/* Vercel Speed Insights */}
         <SpeedInsights />
       </body>
     </html>
