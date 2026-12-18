@@ -33,7 +33,7 @@ export default function Hero() {
   };
 
   return (
-    <section id="home" className="flex w-full items-start justify-center overflow-x-clip">
+    <section id="home" className="flex w-full items-start justify-center">
       <div className="mx-auto my-10 flex w-full max-w-3xl flex-col items-center justify-center px-4 sm:px-10 md:px-10 lg:px-0">
         {/* Headline (staggered) */}
         <h1
