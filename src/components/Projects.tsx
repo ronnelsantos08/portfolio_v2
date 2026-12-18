@@ -9,6 +9,8 @@ type Category =
   | "Portfolio Website"
   | "Digital Product";
 
+type FilterKey = "all" | Category;
+
 interface Project {
   category: Category;
   name: string;
@@ -34,6 +36,7 @@ const categories: Category[] = [
   "Digital Product",
 ];
 
+// The first project is the one shown on the phone. The other 13 form the ring.
 const projects: Project[] = [
   { category: "Business Website", name: "The JC Studios", url: "https://thejcstudios.com" },
   { category: "Business Website", name: "Pak and Go Restoration", url: "https://pakngo.com/" },
@@ -50,6 +53,9 @@ const projects: Project[] = [
   { category: "Digital Product", name: "Logo and Banners", url: "/" },
   { category: "Digital Product", name: "Video Editing", url: "/" },
 ];
+
+const RING = projects.length - 1; // 13 cards orbit the phone
+const GAP = 12;
 
 // Featured projects shown beside the device
 const TABLET_INFO: PanelInfo = {
@@ -68,7 +74,7 @@ const PHONE_INFO: PanelInfo = {
   url: "https://thejcstudios.com",
 };
 
-const STEPS = ["01 Tablet", "02 Flip", "03 Details", "04 Archive"];
+const STEPS = ["01 Tablet", "02 Details", "03 Ring", "04 Archive"];
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a), 0, 1);
@@ -160,75 +166,55 @@ const DetailPanel = forwardRef<HTMLElement, { info: PanelInfo; side: "left" | "r
   }
 );
 
-/* ---------- Archive card ---------- */
-function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
-  const [settled, setSettled] = useState(false);
+/* ---------- Card that orbits the phone, then settles into the grid ---------- */
+function RingCard({
+  project,
+  index,
+  setRef,
+}: {
+  project: Project;
+  index: number;
+  setRef: (el: HTMLElement | null) => void;
+}) {
   const live = /^https?:/.test(project.url);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(true);
-      setSettled(true);
-      return;
-    }
-    let timer: ReturnType<typeof setTimeout>;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries[0].isIntersecting) return;
-        setShown(true);
-        timer = setTimeout(() => setSettled(true), 1000); // drop the stagger delay so hover feels instant
-        io.disconnect();
-      },
-      { threshold: 0.15 }
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-      clearTimeout(timer);
-    };
-  }, []);
-
   const body = (
     <>
-      <span className={`${styles.n} ${styles.mono}`}>{String(index + 1).padStart(2, "0")}</span>
-      <span className={styles.nm}>{project.name}</span>
-      <span className={styles.ct}>{project.category}</span>
-      <span className={`${styles.st} ${live ? styles.live : ""}`}>
-        {live ? "Visit live ↗" : "Link coming soon"}
-      </span>
+      <div className={styles.cf}>
+        <span className={styles.meta}>
+          <span className={`${styles.n} ${styles.mono}`}>{String(index + 1).padStart(2, "0")}</span>
+          {project.category}
+        </span>
+        <b className={styles.nm}>{project.name}</b>
+        <span className={`${styles.st} ${live ? styles.live : ""}`}>
+          {live ? "Visit live ↗" : "Link coming soon"}
+        </span>
+      </div>
+      <div className={styles.cb} />
     </>
   );
 
-  return (
-    <div
-      ref={ref}
-      className={`${styles.pc} ${shown ? styles.shown : ""}`}
-      style={{ transitionDelay: settled ? "0s" : `${(index % 4) * 90}ms` }}
-    >
-      {live ? (
-        <a href={project.url} target="_blank" rel="noopener noreferrer" className={styles.pcInner}>
-          {body}
-        </a>
-      ) : (
-        <div className={styles.pcInner}>{body}</div>
-      )}
+  return live ? (
+    <a ref={setRef} href={project.url} target="_blank" rel="noopener noreferrer" className={styles.card}>
+      {body}
+    </a>
+  ) : (
+    <div ref={setRef} className={styles.card}>
+      {body}
     </div>
   );
 }
 
 /* ---------- Section ---------- */
 export default function Projects() {
-  const [filter, setFilter] = useState<"all" | Category>("all");
+  const [filter, setFilter] = useState<FilterKey>("all");
 
   const storyRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const wipeRef = useRef<HTMLDivElement>(null);
   const smokeRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
   const tabRef = useRef<HTMLDivElement>(null);
   const phoRef = useRef<HTMLDivElement>(null);
   const tabScreenRef = useRef<HTMLDivElement>(null);
@@ -238,10 +224,15 @@ export default function Projects() {
   const panelLRef = useRef<HTMLElement>(null);
   const panelRRef = useRef<HTMLElement>(null);
   const hintRef = useRef<HTMLSpanElement>(null);
-  const endRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const pctRef = useRef<HTMLSpanElement>(null);
   const stepsRef = useRef<HTMLOListElement>(null);
+  const filtersRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+
+  // Bridge between React state (the filter) and the scroll code below
+  const filterRef = useRef<FilterKey>("all");
+  const apiRef = useRef<{ refilter: () => void } | null>(null);
 
   // Build the smoke texture once
   useEffect(() => {
@@ -253,6 +244,8 @@ export default function Projects() {
     const stage = stageRef.current;
     const wipe = wipeRef.current;
     const fx = fxRef.current;
+    const world = worldRef.current;
+    const ring = ringRef.current;
     const tab = tabRef.current;
     const pho = phoRef.current;
     const tabScreen = tabScreenRef.current;
@@ -262,12 +255,13 @@ export default function Projects() {
     const panelL = panelLRef.current;
     const panelR = panelRRef.current;
     const hint = hintRef.current;
-    const end = endRef.current;
     const bar = barRef.current;
     const pct = pctRef.current;
     const stepsEl = stepsRef.current;
-    if (!story || !stage || !wipe || !fx || !tab || !pho || !tabScreen || !phoScreen || !tabImg || !phoImg || !panelL || !panelR || !hint || !end || !bar || !pct || !stepsEl) return;
+    const filters = filtersRef.current;
+    if (!story || !stage || !wipe || !fx || !world || !ring || !tab || !pho || !tabScreen || !phoScreen || !tabImg || !phoImg || !panelL || !panelR || !hint || !bar || !pct || !stepsEl || !filters) return;
 
+    const cards = cardRefs.current;
     const root = document.documentElement;
     const spin = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1;
 
@@ -275,10 +269,52 @@ export default function Projects() {
     let lastStep = -1;
     let lastLight = false;
     let lastCover = false;
+    let lastReady = true; // forces the first frame to apply the "not ready" state
     let lastPct = -1;
-    let lastOut = -1;
+    let lastFilter: FilterKey = "all";
+    let morphTimer: ReturnType<typeof setTimeout> | undefined;
     let tabExtra = 0;
     let phoExtra = 0;
+
+    // Layout of the final grid (recalculated on resize and when the filter changes)
+    let cols = 5;
+    let cw = 200;
+    let ch = 112;
+    let R = 400;
+    let grid: { x: number; y: number; v: boolean }[] = projects.map(() => ({ x: 0, y: 0, v: false }));
+
+    const place = () => {
+      const f = filterRef.current;
+      const vis: number[] = [];
+      projects.forEach((p, i) => {
+        if (f === "all" || p.category === f) vis.push(i);
+      });
+      const m = vis.length;
+      const rows = Math.ceil(m / cols);
+      grid = projects.map(() => ({ x: 0, y: 0, v: false }));
+      vis.forEach((i, k) => {
+        const r = Math.floor(k / cols);
+        const c = k % cols;
+        const rc = Math.min(cols, m - r * cols);
+        grid[i] = {
+          x: (c - (rc - 1) / 2) * (cw + GAP),
+          y: (r - (rows - 1) / 2) * (ch + GAP) + 34,
+          v: true,
+        };
+      });
+    };
+
+    const layout = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      cols = vw < 560 ? 2 : vw < 900 ? 3 : 5;
+      cw = Math.min(210, (vw - 32 - (cols - 1) * GAP) / cols);
+      ch = Math.min(cw * 0.58, (vh - 200) / Math.ceil(projects.length / cols) - GAP);
+      R = Math.max((cw + 16) / (2 * Math.sin(Math.PI / RING)), 240);
+      stage.style.setProperty("--cw", `${cw}px`);
+      stage.style.setProperty("--ch", `${ch}px`);
+      place();
+    };
 
     // Measured once (and on resize / image load), never inside the scroll frame,
     // so scrolling never forces a layout. offsetHeight ignores transforms.
@@ -295,13 +331,17 @@ export default function Projects() {
       const r = story.getBoundingClientRect();
       const p = clamp(-r.top / (r.height - vh), 0, 1);
 
-      /* ---- One device: tablet spins in, settles on the right, then flips
-             into a phone while travelling to the left ---- */
-      const t1 = easeOut(seg(p, 0, 0.2));            // tablet spins in and slows down
-      const sh = easeInOut(seg(p, 0.18, 0.28));      // tablet slides right and shrinks
-      const f = easeInOut(seg(p, 0.46, 0.7));        // flip: tablet -> phone
-      const hold = seg(p, 0.2, 0.46);
-      const holdP = seg(p, 0.72, 0.93);
+      /* ---- Phase timings ---- */
+      const t1 = easeOut(seg(p, 0, 0.14));          // tablet spins in and slows down
+      const sh = easeInOut(seg(p, 0.12, 0.19));     // tablet slides right and shrinks
+      const f = easeInOut(seg(p, 0.31, 0.46));      // flip: tablet -> phone (travels left)
+      const hold = seg(p, 0.14, 0.31);
+      const holdP = seg(p, 0.49, 0.6);              // phone sways while its details show
+      const c = easeInOut(seg(p, 0.6, 0.7));        // phone flips again and glides to the centre
+      const rt = seg(p, 0.66, 0.9);                 // slow rotation + the ring's single turn
+      const tiltIn = easeInOut(seg(p, 0.64, 0.74));
+      const sett = easeInOut(seg(p, 0.9, 0.96));    // ring flattens, cards fly into the grid
+      const fadeP = easeInOut(seg(p, 0.915, 0.96)); // phone melts into its grid slot
 
       // Shared path: right side (tablet) -> left side (phone)
       const x0 = narrow ? 0 : sh * vw * 0.17;
@@ -315,33 +355,102 @@ export default function Projects() {
       // One angle drives both faces: tablet at A, phone at A - 180
       const tabBase = (1 - t1) * 540 * spin - 12 + Math.sin(hold * Math.PI * 1.5) * 9 * spin;
       const A = tabBase * (1 - f) + 196 * f; // ends at 196 = phone resting at +16
-      const tiltP = Math.sin(holdP * Math.PI * 1.5) * 7 * spin;
+      const tiltP = Math.sin(holdP * Math.PI * 2) * 7 * spin; // sways and returns to 0
       const rx = 8 - 2 * f;
 
       const tabOn = f === 0 ? t1 > 0.01 : A < 90;
       const phoOn = f > 0 && A >= 90;
 
       tab.style.visibility = tabOn ? "visible" : "hidden";
-      pho.style.visibility = phoOn ? "visible" : "hidden";
 
       if (tabOn) {
         const tScale = (0.45 + 0.55 * t1) * (1 - sh * (narrow ? 0.14 : 0.22));
         tab.style.opacity = String(clamp(t1 * 2.5, 0, 1));
         tab.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,${-700 * (1 - t1) + lift}px) rotateX(${rx - Math.sin(hold * Math.PI) * 5 * spin * (1 - f)}deg) rotateY(${A}deg) scale(${tScale})`;
       }
-      if (phoOn) {
-        const pScale = (narrow ? 0.78 : 1) * 0.92;
-        pho.style.opacity = "1";
-        pho.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,${lift}px) rotateX(${rx + Math.sin(holdP * Math.PI) * 4 * spin}deg) rotateY(${A - 180 + tiltP}deg) scale(${pScale})`;
+
+      /* ---- Phone: left side -> centre (second flip) -> slow rotation -> grid slot ---- */
+      const g0 = grid[0] && grid[0].v ? grid[0] : { x: 0, y: 0 };
+      const phoVisible = phoOn && fadeP < 0.995;
+      pho.style.visibility = phoVisible ? "visible" : "hidden";
+      if (phoVisible) {
+        const px = x * (1 - c) + g0.x * sett;
+        const py = y * (1 - c) + g0.y * sett;
+        // 16 + 360 (second flip) + 344 (slow turn) = 720, so it faces front again when it settles
+        const pRy = A - 180 + tiltP + 360 * c * spin + 344 * rt * spin;
+        const pRx = 6 + Math.sin(holdP * Math.PI) * 4 * spin;
+        const pScale = (narrow ? 0.78 : 1) * 0.92 * (1 - 0.55 * sett);
+        pho.style.opacity = String(1 - fadeP);
+        pho.style.transform = `translate(-50%,-50%) translate3d(${px}px,${py}px,${lift}px) rotateX(${pRx}deg) rotateY(${pRy}deg) scale(${pScale})`;
       }
 
+      /* ---- Ring of projects around the phone ---- */
+      const psi = spin ? 360 * rt : 0;
+      ring.style.transform = `rotateX(${-18 * tiltIn * (1 - sett)}deg) rotateY(${psi}deg)`;
+
+      cards.forEach((el, i) => {
+        if (!el) return;
+        const g = grid[i];
+        let o: number;
+        let cx: number;
+        let cy: number;
+        let cz: number;
+        let rot: number;
+        let s: number;
+
+        if (i === 0) {
+          // The phone's own project: it appears in its grid slot as the phone melts away
+          o = seg(p, 0.915, 0.96) * (g.v ? 1 : 0);
+          cx = g.x;
+          cy = g.y;
+          cz = 0;
+          rot = 0;
+          s = 1;
+        } else {
+          const j = i - 1;
+          const th = (j * 360) / RING;
+          const thn = ((th + 180) % 360) - 180; // same angle, normalised so it turns the short way
+          const thr = (th * Math.PI) / 180;
+          const st = 0.67 + j * (0.19 / RING); // cards appear one by one
+          const a = easeOut(seg(p, st, st + 0.05));
+          const k = easeInOut(seg(p, 0.9 + j * 0.003, 0.955 + j * 0.003)); // fly into the grid
+          const xr = R * a * Math.sin(thr);
+          const zr = R * a * Math.cos(thr);
+          const scr = 0.5 + 0.5 * a;
+          const wz = Math.cos(thr + (psi * Math.PI) / 180); // 1 = in front of the phone, -1 = behind
+          const dim = (0.35 + (0.65 * (wz + 1)) / 2) * (1 - k) + k;
+          cx = xr + (g.x - xr) * k;
+          cy = g.y * k;
+          cz = zr * (1 - k);
+          rot = thn * (1 - k);
+          s = scr + (1 - scr) * k;
+          o = a * dim * (g.v ? 1 : 1 - k);
+        }
+
+        const vis = o > 0.02;
+        el.style.visibility = vis ? "visible" : "hidden";
+        if (vis) {
+          el.style.transform = `translate(-50%,-50%) translate3d(${cx}px,${cy}px,${cz}px) rotateY(${rot}deg) scale(${s})`;
+          el.style.setProperty("--o", o.toFixed(2));
+        }
+      });
+
+      /* Cards and chips only react once everything has settled */
+      const ready = p > 0.965;
+      if (ready !== lastReady) {
+        stage.classList.toggle(styles.ready, ready);
+        ring.toggleAttribute("inert", !ready);
+        lastReady = ready;
+      }
+      filters.style.opacity = String(seg(p, 0.92, 0.965));
+
       /* Screenshots scroll top to bottom while their device is on screen */
-      tabImg.style.transform = `translate3d(0,${-tabExtra * easeInOut(seg(p, 0.1, 0.46))}px,0)`;
-      phoImg.style.transform = `translate3d(0,${-phoExtra * easeInOut(seg(p, 0.7, 0.92))}px,0)`;
+      tabImg.style.transform = `translate3d(0,${-tabExtra * easeInOut(seg(p, 0.06, 0.31))}px,0)`;
+      phoImg.style.transform = `translate3d(0,${-phoExtra * easeInOut(seg(p, 0.46, 0.6))}px,0)`;
 
       /* ---- Smoke swipe from the right, following the device ----
          The wipe is 180% of the stage wide: an 80% smoke band followed by 100% solid white. */
-      const w = easeInOut(seg(p, 0.5, 0.72));
+      const w = easeInOut(seg(p, 0.33, 0.49));
       wipe.style.visibility = w > 0.001 ? "visible" : "hidden";
       wipe.style.transform = `translate3d(${55.56 - 100 * w}%,0,0)`;
 
@@ -361,18 +470,10 @@ export default function Projects() {
         lastCover = cover;
       }
 
-      panelL.classList.toggle(styles.on, p > 0.24 && p < 0.46);
-      panelR.classList.toggle(styles.on, p > 0.74 && p < 0.93);
-
-      const out = easeInOut(seg(p, 0.9, 1));
-      if (out !== lastOut) {
-        fx.style.opacity = String(1 - out);
-        fx.style.transform = `translateY(${-out * 8}vh)`;
-        lastOut = out;
-      }
+      panelL.classList.toggle(styles.on, p > 0.15 && p < 0.33);
+      panelR.classList.toggle(styles.on, p > 0.5 && p < 0.6);
 
       hint.classList.toggle(styles.gone, p >= 0.03);
-      end.style.opacity = p > 0.92 ? "1" : "0";
       bar.style.transform = `scaleX(${p})`;
       const n = Math.round(p * 100);
       if (n !== lastPct) {
@@ -380,7 +481,7 @@ export default function Projects() {
         lastPct = n;
       }
 
-      const si = p < 0.46 ? 0 : p < 0.72 ? 1 : p < 0.9 ? 2 : 3;
+      const si = p < 0.31 ? 0 : p < 0.64 ? 1 : p < 0.9 ? 2 : 3;
       if (si !== lastStep) {
         Array.from(stepsEl.children).forEach((li, i) => li.classList.toggle(styles.on, i === si));
         lastStep = si;
@@ -395,6 +496,7 @@ export default function Projects() {
     };
     const onResize = () => {
       measure();
+      layout();
       onScroll();
     };
     const onLoad = () => {
@@ -402,13 +504,29 @@ export default function Projects() {
       onScroll();
     };
 
+    // Called when a category chip is pressed: cards slide to their new slots
+    apiRef.current = {
+      refilter: () => {
+        if (lastFilter === filterRef.current) return;
+        lastFilter = filterRef.current;
+        place();
+        world.classList.add(styles.morph);
+        update();
+        clearTimeout(morphTimer);
+        morphTimer = setTimeout(() => world.classList.remove(styles.morph), 700);
+      },
+    };
+
     tabImg.addEventListener("load", onLoad);
     phoImg.addEventListener("load", onLoad);
     measure();
+    layout();
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     return () => {
+      clearTimeout(morphTimer);
+      apiRef.current = null;
       tabImg.removeEventListener("load", onLoad);
       phoImg.removeEventListener("load", onLoad);
       window.removeEventListener("scroll", onScroll);
@@ -417,12 +535,17 @@ export default function Projects() {
     };
   }, []);
 
-  const visible = filter === "all" ? projects : projects.filter((p) => p.category === filter);
+  // Keep the scroll code in sync with the selected category (declared after the effect above on purpose)
+  useEffect(() => {
+    filterRef.current = filter;
+    apiRef.current?.refilter();
+  }, [filter]);
+
+  const visibleCount = filter === "all" ? projects.length : projects.filter((p) => p.category === filter).length;
 
   return (
     <section id="projects" className="keep-color w-full">
       <div className={styles.root}>
-        {/* ---------- Scroll story ---------- */}
         <div ref={storyRef} className={styles.story}>
           <div ref={stageRef} className={styles.stage}>
             <div ref={wipeRef} className={styles.wipe}>
@@ -440,69 +563,14 @@ export default function Projects() {
               </ol>
             </header>
 
-            <div ref={fxRef} className={styles.fx}>
-              {/* Tablet: Pak and Go (flips into the phone) */}
-              <div ref={tabRef} className={`${styles.dev} ${styles.tablet}`} aria-hidden="true">
-                <div className={styles.face}>
-                  <div ref={tabScreenRef} className={styles.screen}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      ref={tabImgRef}
-                      className={styles.shot}
-                      src={TABLET_IMG}
-                      alt=""
-                      decoding="async"
-                      draggable={false}
-                    />
-                    <div className={styles.glare} />
-                  </div>
-                </div>
-                <div className={styles.back} />
-              </div>
-
-              {/* Phone: The JC Studios */}
-              <div ref={phoRef} className={`${styles.dev} ${styles.phone}`} aria-hidden="true">
-                <div className={styles.face}>
-                  <div className={styles.notch} />
-                  <div ref={phoScreenRef} className={styles.screen}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      ref={phoImgRef}
-                      className={styles.shot}
-                      src={PHONE_IMG}
-                      alt=""
-                      decoding="async"
-                      draggable={false}
-                    />
-                    <div className={styles.glare} />
-                  </div>
-                </div>
-              </div>
-
-              <DetailPanel ref={panelLRef} info={TABLET_INFO} side="left" />
-              <DetailPanel ref={panelRRef} info={PHONE_INFO} side="right" />
-            </div>
-
-            <span ref={hintRef} className={`${styles.hint} ${styles.mono}`}>Scroll ▾</span>
-            <span ref={endRef} className={`${styles.end} ${styles.mono}`} style={{ opacity: 0 }}>
-              All projects ↓
-            </span>
-            <span ref={pctRef} className={`${styles.pct} ${styles.mono}`}>000</span>
-            <div className={styles.bar}>
-              <i ref={barRef} />
-            </div>
-          </div>
-        </div>
-
-        {/* ---------- All projects (on the white page background) ---------- */}
-        <div className={styles.archiveWrap}>
-          <div className={styles.archive}>
-            <h2 className="font-russo">All projects</h2>
-            <p className={styles.lead}>
-              {projects.length} projects across websites, invitations, portfolios and digital products.
-            </p>
-
-            <div className={styles.filters} role="group" aria-label="Filter projects">
+            {/* Category chips appear once the cards have settled */}
+            <div
+              ref={filtersRef}
+              className={styles.sfilters}
+              role="group"
+              aria-label="Filter projects"
+              style={{ opacity: 0 }}
+            >
               {(["all", ...categories] as const).map((key) => {
                 const n = key === "all" ? projects.length : projects.filter((p) => p.category === key).length;
                 return (
@@ -519,14 +587,74 @@ export default function Projects() {
                 );
               })}
             </div>
-            <p className={styles.count} aria-live="polite">
-              Showing {visible.length} project{visible.length === 1 ? "" : "s"}
+            <p className="sr-only" aria-live="polite">
+              Showing {visibleCount} project{visibleCount === 1 ? "" : "s"}
             </p>
 
-            <div className={styles.grid}>
-              {visible.map((p, i) => (
-                <ProjectCard key={p.name} project={p} index={i} />
-              ))}
+            <div ref={fxRef} className={styles.fx}>
+              {/* One shared 3D space: the devices and the ring of cards */}
+              <div ref={worldRef} className={styles.world}>
+                {/* Tablet: Pak and Go (flips into the phone) */}
+                <div ref={tabRef} className={`${styles.dev} ${styles.tablet}`} aria-hidden="true">
+                  <div className={styles.face}>
+                    <div ref={tabScreenRef} className={styles.screen}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        ref={tabImgRef}
+                        className={styles.shot}
+                        src={TABLET_IMG}
+                        alt=""
+                        decoding="async"
+                        draggable={false}
+                      />
+                      <div className={styles.glare} />
+                    </div>
+                  </div>
+                  <div className={styles.back} />
+                </div>
+
+                {/* Phone: The JC Studios (flips again, rotates in the centre of the ring) */}
+                <div ref={phoRef} className={`${styles.dev} ${styles.phone}`} aria-hidden="true">
+                  <div className={styles.face}>
+                    <div className={styles.notch} />
+                    <div ref={phoScreenRef} className={styles.screen}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        ref={phoImgRef}
+                        className={styles.shot}
+                        src={PHONE_IMG}
+                        alt=""
+                        decoding="async"
+                        draggable={false}
+                      />
+                      <div className={styles.glare} />
+                    </div>
+                  </div>
+                  <div className={styles.back} />
+                </div>
+
+                <div ref={ringRef} className={styles.ring}>
+                  {projects.map((p, i) => (
+                    <RingCard
+                      key={p.name}
+                      project={p}
+                      index={i}
+                      setRef={(el) => {
+                        cardRefs.current[i] = el;
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <DetailPanel ref={panelLRef} info={TABLET_INFO} side="left" />
+              <DetailPanel ref={panelRRef} info={PHONE_INFO} side="right" />
+            </div>
+
+            <span ref={hintRef} className={`${styles.hint} ${styles.mono}`}>Scroll ▾</span>
+            <span ref={pctRef} className={`${styles.pct} ${styles.mono}`}>000</span>
+            <div className={styles.bar}>
+              <i ref={barRef} />
             </div>
           </div>
         </div>

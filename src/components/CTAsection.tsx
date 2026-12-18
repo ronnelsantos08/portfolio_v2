@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import { useInView } from "react-intersection-observer";
+import styles from "./CTASection.module.css";
 
 export default function CTASection() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.3 });
@@ -36,7 +38,7 @@ export default function CTASection() {
                 {/* Inner span handles hover immediately */}
                 <span
                   tabIndex={0}
-                  className="relative inline-block mx-2 bg-orange-400 px-2 py-1 rounded-2xl transform transition-transform duration-300 ease-in-out hover:-rotate-6 hover:shadow-lg"
+                  className="keep-color relative inline-block mx-2 bg-orange-400 px-2 py-1 rounded-2xl text-gray-900 transform transition-transform duration-300 ease-in-out hover:-rotate-6 hover:shadow-lg"
                 >
                   ideas?
                   {/* Decorative icon */}
@@ -61,15 +63,18 @@ export default function CTASection() {
           </p>
 
           {/* Button */}
-          <a 
+          <a
             href="https://m.me/ronnel.santos08"
-            target="_blank" 
+            target="_blank"
             rel="noopener noreferrer"
-            className="custom-button shadow-2xl !w-36"
+            className={`${styles.push} keep-color`}
           >
-            <div className="front !w-36">
-              <span>Get started</span>
-            </div>
+            <span className={styles.shadow} aria-hidden="true" />
+            <span className={styles.edge} aria-hidden="true" />
+            <span className={styles.front}>
+              Get started
+              <ArrowRight size={20} aria-hidden="true" className={styles.arrow} />
+            </span>
           </a>
         </div>
 
