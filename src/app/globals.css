@@ -462,3 +462,5 @@ html.reveal-dark .footer-divider {
 html[data-cover="white"] body {
   background-color: #fff;
 }
+
+html, body { overflow-x: clip; }
