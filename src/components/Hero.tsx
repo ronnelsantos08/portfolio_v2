@@ -108,18 +108,14 @@ export default function Hero() {
                   className={styles.cutout}
                 />
 
+                
+
                 <div className={`${styles.tag} keep-color`}>
                   <b>Ronnel</b>
                   <span>Web Developer &amp; Designer</span>
                 </div>
               </div>
             </div>
-
-            {/* Status badge, outside the photo so it never covers it */}
-            <span className={`${styles.badge} keep-color`}>
-              <i className={styles.dot} aria-hidden="true" />
-              Available for freelance
-            </span>
           </div>
 
           {/* ---------- Intro + buttons ---------- */}
