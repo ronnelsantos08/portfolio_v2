@@ -270,6 +270,7 @@ export default function Projects() {
     let lastLight = false;
     let lastCover = false;
     let lastReady = true; // forces the first frame to apply the "not ready" state
+    let lastRingOn = true; // forces the first frame to apply the ring state
     let lastPct = -1;
     let lastFilter: FilterKey = "all";
     let morphTimer: ReturnType<typeof setTimeout> | undefined;
@@ -298,7 +299,8 @@ export default function Projects() {
         const rc = Math.min(cols, m - r * cols);
         grid[i] = {
           x: (c - (rc - 1) / 2) * (cw + GAP),
-          y: (r - (rows - 1) / 2) * (ch + GAP) + 34,
+          // Phones: the grid sits lower so the heading and chips above it stay clear
+          y: (r - (rows - 1) / 2) * (ch + GAP) + (window.innerWidth < 760 ? 46 : 34),
           v: true,
         };
       });
@@ -309,7 +311,7 @@ export default function Projects() {
       const vh = window.innerHeight;
       cols = vw < 560 ? 2 : vw < 900 ? 3 : 5;
       cw = Math.min(210, (vw - 32 - (cols - 1) * GAP) / cols);
-      ch = Math.min(cw * 0.58, (vh - 200) / Math.ceil(projects.length / cols) - GAP);
+      ch = Math.min(cw * 0.58, (vh - (vw < 760 ? 240 : 200)) / Math.ceil(projects.length / cols) - GAP);
       R = Math.max((cw + 16) / (2 * Math.sin(Math.PI / RING)), 240);
       stage.style.setProperty("--cw", `${cw}px`);
       stage.style.setProperty("--ch", `${ch}px`);
@@ -387,6 +389,13 @@ export default function Projects() {
       /* ---- Ring of projects around the phone ---- */
       const psi = spin ? 360 * rt : 0;
       ring.style.transform = `rotateX(${-18 * tiltIn * (1 - sett)}deg) rotateY(${psi}deg)`;
+
+      // Free the cards' GPU layers whenever the ring isn't needed
+      const ringOn = p > 0.62;
+      if (ringOn !== lastRingOn) {
+        ring.style.display = ringOn ? "" : "none";
+        lastRingOn = ringOn;
+      }
 
       cards.forEach((el, i) => {
         if (!el) return;
@@ -624,7 +633,7 @@ export default function Projects() {
                         className={styles.shot}
                         src={PHONE_IMG}
                         alt=""
-                        decoding="async"
+                        decoding="sync"
                         draggable={false}
                       />
                       <div className={styles.glare} />

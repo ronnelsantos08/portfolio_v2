@@ -72,7 +72,7 @@
   }
   .back::after { content: ""; width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--or); box-shadow: 0 0 24px var(--or); }
   .screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--r) - 12px); background: #000; }
-  .shot { display: block; width: 100%; height: auto; will-change: transform; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .shot { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
   /* Static sheen (no blend mode, nothing animated) */
   .glare { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.1) 48%, transparent 60%); }
   .tablet { --r: 26px; width: var(--tw); }
@@ -84,7 +84,7 @@
   /* ---------- Ring cards (they become the archive grid) ---------- */
   .card {
     position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); display: block; color: inherit; text-decoration: none;
-    transform-style: preserve-3d; will-change: transform; visibility: hidden; pointer-events: none;
+    transform-style: preserve-3d; visibility: hidden; pointer-events: none;
   }
   .ready .card { pointer-events: auto; }
   .cf, .cb {
@@ -194,3 +194,4 @@
   @media (prefers-reduced-motion: reduce) {
     .hint { animation: none; }
   }
+  
