@@ -72,7 +72,7 @@
   }
   .back::after { content: ""; width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--or); box-shadow: 0 0 24px var(--or); }
   .screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--r) - 12px); background: #000; }
-  .shot { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+  .shot { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; user-select: none; -webkit-user-drag: none; pointer-events: none; }
   /* Static sheen (no blend mode, nothing animated) */
   .glare { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.1) 48%, transparent 60%); }
   .tablet { --r: 26px; width: var(--tw); }

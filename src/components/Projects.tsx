@@ -55,6 +55,7 @@ const projects: Project[] = [
 ];
 
 const RING = projects.length - 1; // 13 cards orbit the phone
+const RING_TILT = 20; // how far the phone and ring roll together (degrees): left side down, right side up
 const GAP = 12;
 
 // Featured projects shown beside the device
@@ -274,8 +275,6 @@ export default function Projects() {
     let lastPct = -1;
     let lastFilter: FilterKey = "all";
     let morphTimer: ReturnType<typeof setTimeout> | undefined;
-    let tabExtra = 0;
-    let phoExtra = 0;
 
     // Layout of the final grid (recalculated on resize and when the filter changes)
     let cols = 5;
@@ -316,13 +315,6 @@ export default function Projects() {
       stage.style.setProperty("--cw", `${cw}px`);
       stage.style.setProperty("--ch", `${ch}px`);
       place();
-    };
-
-    // Measured once (and on resize / image load), never inside the scroll frame,
-    // so scrolling never forces a layout. offsetHeight ignores transforms.
-    const measure = () => {
-      tabExtra = Math.max(0, tabImg.offsetHeight - tabScreen.clientHeight);
-      phoExtra = Math.max(0, phoImg.offsetHeight - phoScreen.clientHeight);
     };
 
     const update = () => {
@@ -388,7 +380,9 @@ export default function Projects() {
 
       /* ---- Ring of projects around the phone ---- */
       const psi = spin ? 360 * rt : 0;
-      ring.style.transform = `rotateX(${-18 * tiltIn * (1 - sett)}deg) rotateY(${psi}deg)`;
+      // The whole 3D space (phone and ring together) rolls so the left side is down and the right side is up; only the ring spins
+      world.style.transform = `rotateZ(${-RING_TILT * tiltIn * (1 - sett)}deg)`;
+      ring.style.transform = `rotateY(${psi}deg)`;
 
       // Free the cards' GPU layers whenever the ring isn't needed
       const ringOn = p > 0.62;
@@ -453,9 +447,10 @@ export default function Projects() {
       }
       filters.style.opacity = String(seg(p, 0.92, 0.965));
 
-      /* Screenshots scroll top to bottom while their device is on screen */
-      tabImg.style.transform = `translate3d(0,${-tabExtra * easeInOut(seg(p, 0.06, 0.31))}px,0)`;
-      phoImg.style.transform = `translate3d(0,${-phoExtra * easeInOut(seg(p, 0.46, 0.6))}px,0)`;
+      /* Screenshots scroll top to bottom while their device is on screen (the image stays screen-sized,
+         only its object-position moves, so iOS never has to keep a giant texture) */
+      tabImg.style.objectPosition = `50% ${(100 * easeInOut(seg(p, 0.06, 0.31))).toFixed(2)}%`;
+      phoImg.style.objectPosition = `50% ${(100 * easeInOut(seg(p, 0.46, 0.6))).toFixed(2)}%`;
 
       /* ---- Smoke swipe from the right, following the device ----
          The wipe is 180% of the stage wide: an 80% smoke band followed by 100% solid white. */
@@ -504,12 +499,7 @@ export default function Projects() {
       }
     };
     const onResize = () => {
-      measure();
       layout();
-      onScroll();
-    };
-    const onLoad = () => {
-      measure();
       onScroll();
     };
 
@@ -526,9 +516,6 @@ export default function Projects() {
       },
     };
 
-    tabImg.addEventListener("load", onLoad);
-    phoImg.addEventListener("load", onLoad);
-    measure();
     layout();
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -536,8 +523,6 @@ export default function Projects() {
     return () => {
       clearTimeout(morphTimer);
       apiRef.current = null;
-      tabImg.removeEventListener("load", onLoad);
-      phoImg.removeEventListener("load", onLoad);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       delete root.dataset.cover;
