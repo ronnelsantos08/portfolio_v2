@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
+import ParticleCutout from "./ParticleCutout";
 import { ArrowRight, Download, Facebook, Linkedin, Mail, MessageCircle } from "lucide-react";
 import { useInView } from "react-intersection-observer";
 import styles from "./Hero.module.css";
@@ -97,16 +97,11 @@ export default function Hero() {
                   <span className={styles.dots} aria-hidden="true" />
                 </div>
 
-                <Image
-                  src="/ronnel.png"
-                  alt="Ronnel, web developer and designer"
-                  width={1024}
-                  height={1024}
-                  priority
-                  sizes="(max-width: 1024px) 78vw, 320px"
-                  draggable={false}
-                  className={styles.cutout}
-                />
+                <ParticleCutout
+  src="/ronnel.png"
+  label="Ronnel, web developer and designer"
+  className={styles.cutout}
+/>
 
                
 
