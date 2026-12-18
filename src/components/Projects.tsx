@@ -604,7 +604,7 @@ export default function Projects() {
                         className={styles.shot}
                         src={TABLET_IMG}
                         alt=""
-                        decoding="async"
+                        decoding="sync"
                         draggable={false}
                       />
                       <div className={styles.glare} />
