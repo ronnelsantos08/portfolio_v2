@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
               img-src 'self' data: https:;
               font-src 'self' https://fonts.gstatic.com;
               connect-src 'self' https://www.google-analytics.com https://cdn.jsdelivr.net https://unpkg.com https://vitals.vercel-insights.com;
+              connect-src 'self' https://api.web3forms.com https://www.google-analytics.com https://cdn.jsdelivr.net https://unpkg.com https://vitals.vercel-insights.com;
               object-src 'none';
               base-uri 'self';
               form-action 'self';
