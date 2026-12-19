@@ -236,6 +236,7 @@
   .msgw { padding: 0.5rem 1.1rem 0; }
   .ta { display: block; width: 100%; min-height: 110px; border: 0; background: transparent; color: #111827; font: inherit; line-height: 1.6; resize: vertical; outline: none; padding: 0.3rem 0 0.6rem; }
   .err { display: block; margin: 0; padding: 0.35rem 1.1rem; color: #dc2626; font-size: 0.78rem; font-weight: 600; background: rgba(220, 38, 38, 0.06); }
+  .erra { color: inherit; text-decoration: underline; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .foot { padding: 0.8rem 1.1rem 1.1rem; border-top: 1px solid #e5e7eb; }
   .push { position: relative; display: inline-block; padding: 6px 0 0; border: 0; background: transparent; cursor: pointer; border-radius: 14px; font: inherit; outline-offset: 4px; }

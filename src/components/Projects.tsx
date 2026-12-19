@@ -859,25 +859,31 @@ export default function Projects() {
       setSending(true);
       setFail("");
       try {
-        const res = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_KEY,
-            subject: subjectText,
-            from_name: name,
-            name,
-            email,
-            project_type: type || "Not specified",
-            message,
-          }),
-        });
-        const data = await res.json();
-        if (data.success) {
+        // A plain multipart request (no JSON headers) avoids the CORS preflight that some mobile browsers drop
+        const fd = new FormData();
+        fd.append("access_key", WEB3FORMS_KEY);
+        fd.append("subject", subjectText);
+        fd.append("from_name", name);
+        fd.append("name", name);
+        fd.append("email", email);
+        fd.append("project_type", type || "Not specified");
+        fd.append("message", message);
+        const res = await fetch("https://api.web3forms.com/submit", { method: "POST", body: fd });
+        let data: { success?: boolean; message?: string } | null = null;
+        try {
+          data = await res.json();
+        } catch {
+          data = null; // the reply wasn't JSON (for example a security check page)
+        }
+        if (data && data.success) {
           setSentVia("api");
           setSent(true);
         } else {
-          setFail("Sorry, your message couldn\u2019t be sent. Please try again in a moment.");
+          setFail(
+            data && data.message
+              ? `Sorry, it couldn\u2019t be sent (${data.message}).`
+              : "Sorry, your message couldn\u2019t be sent. Please try again in a moment."
+          );
         }
       } catch {
         setFail("Sorry, your message couldn\u2019t be sent. Check your connection and try again.");
@@ -1093,7 +1099,12 @@ export default function Projects() {
                         <div className={styles.hp} aria-hidden="true">
                           <label>Website <input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
                         </div>
-                        {fail && <small className={styles.err} role="alert">{fail}</small>}
+                        {fail && (
+                          <small className={styles.err} role="alert">
+                            {fail}{" "}
+                            <a className={styles.erra} href="mailto:ronnel.santos08@gmail.com">Email me directly</a>
+                          </small>
+                        )}
                         <div className={styles.foot}>
                           <button className={styles.push} type="submit" disabled={sending} aria-busy={sending}>
                             <span className={styles.sh} aria-hidden="true" />
