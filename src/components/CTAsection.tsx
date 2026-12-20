@@ -8,7 +8,7 @@ import styles from "./CTASection.module.css";
 export default function CTASection() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.3 });
 
-  const headingWords = ["Got", "a", "Business"];
+  const headingWords = ["Got", "a", "business"];
 
   return (
     <section className="py-20 z-10 w-full" ref={ref}>
@@ -40,7 +40,7 @@ export default function CTASection() {
                   tabIndex={0}
                   className="keep-color relative inline-block mx-2 bg-orange-400 px-2 py-1 rounded-2xl text-gray-900 transform transition-transform duration-300 ease-in-out hover:-rotate-6 hover:shadow-lg"
                 >
-                  ideas?
+                  idea?
                   {/* Decorative icon */}
                   <span
                     className={`absolute top-[-0.9375rem] -translate-x-1/4 -translate-y-1/4 text-black text-3xl sm:[right:-1rem] [right:-1.4rem] transition-all duration-700 ease-out
