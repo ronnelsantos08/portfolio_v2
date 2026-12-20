@@ -82,7 +82,7 @@ const PHONE_INFO: PanelInfo = {
   url: "https://thejcstudios.com",
 };
 
-const STEPS = ["01 Tablet", "02 Details", "03 Ring", "04 Archive"];
+const STEPS = ["01 Tablet", "02 Mobile", "03 More", "04 Archive"];
 
 // Rounded-rect path that also works where ctx.roundRect is missing
 const rr = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number | number[]) => {
