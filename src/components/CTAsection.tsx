@@ -11,7 +11,7 @@ export default function CTASection() {
   const headingWords = ["Got", "a", "business"];
 
   return (
-    <section className="py-20 z-10 w-full" ref={ref}>
+    <section id="contact" className="py-20 z-10 w-full" ref={ref}>
       <div className="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col lg:flex-row items-center gap-12">
         
         {/* Left: Text */}
