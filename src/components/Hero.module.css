@@ -5,20 +5,20 @@
 
 /* Your orange block and purple outline, kept: they sit behind and in front of the card, offset in opposite directions */
 .block {
-  position: absolute; inset: 0; z-index: 0; border-radius: 28px;
+  position: absolute; inset: 0; z-index: 0; border-radius: 0;
   background: linear-gradient(145deg, #fb923c, #f59e0b);
   box-shadow: 0 18px 40px rgba(251, 146, 60, 0.35);
   transform: translate(14px, 14px); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .outline {
-  position: absolute; inset: 0; z-index: 1; border-radius: 28px; border: 2px solid #a855f7; pointer-events: none;
+  position: absolute; inset: 0; z-index: 1; border-radius: 0; border: 2px solid #a855f7; pointer-events: none;
   transform: translate(-12px, -12px); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .card:hover .block { transform: translate(20px, 20px); }
 .card:hover .outline { transform: translate(-18px, -18px); }
 
 .frame {
-  position: absolute; inset: 0; z-index: 2; border-radius: 28px; overflow: hidden;
+  position: absolute; inset: 0; z-index: 2; border-radius: 0; overflow: hidden;
   background: radial-gradient(75% 60% at 50% 38%, #ffffff 0%, #ffedd5 62%, #fdba74 100%);
   box-shadow: 0 24px 50px rgba(0, 0, 0, 0.18);
 }
@@ -30,12 +30,12 @@
 }
 /* He stands on the bottom edge and his head rises above the frame */
 .cutout {
-    position: absolute; left: 50%; bottom: 0; z-index: 3;
-    height: auto; width: min(140%, calc(100vw - 24px)); max-width: none;
-    transform: translateX(calc(-50% + var(--tx, 0) * 14px)) translateY(calc(var(--ty, 0) * 6px));
-    transition: transform 0.2s ease-out;
-    filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.28)); pointer-events: none; user-select: none; -webkit-user-drag: none;
-  }
+  position: absolute; left: 50%; bottom: 0; z-index: 3;
+  height: auto; width: min(140%, calc(100vw - 24px)); max-width: none;
+  transform: translateX(calc(-50% + var(--tx, 0) * 14px)) translateY(calc(var(--ty, 0) * 6px));
+  transition: transform 0.2s ease-out;
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.28)); pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
 
 /* Status badge (top right) and name tag (bottom, hides the straight cut at his waist) */
 
@@ -43,34 +43,38 @@
 @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); } 100% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } }
 .tag {
   position: absolute; z-index: 5; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 0.1rem;
-  padding: 0.6rem 0.9rem; border-radius: 14px; color: #111827; text-align: left;
+  padding: 0.6rem 0.9rem; border-radius: 0; color: #111827; text-align: left;
   background: rgba(255, 255, 255, 0.82); border: 1px solid rgba(255, 255, 255, 0.7);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
 }
 .tag b { font-size: 1rem; line-height: 1.2; }
 .tag span { font-size: 0.74rem; font-weight: 600; color: #4b5563; }
 
-/* ---------- Primary button: pushable, orange face on a purple base (your style, polished) ---------- */
+/* ---------- Primary button: pushable, orange face on a purple base; turns purple on hover ---------- */
 .push {
   position: relative; display: inline-block; padding-top: 6px; border: 0; background: transparent; text-decoration: none;
-  cursor: pointer; -webkit-tap-highlight-color: transparent; outline-offset: 4px; border-radius: 14px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; outline-offset: 4px; border-radius: 0;
 }
 .push:focus-visible { outline: 3px solid #6366f1; }
 .pushShadow {
-  position: absolute; inset: 12px 4px -4px; border-radius: 14px; background: rgba(0, 0, 0, 0.3); filter: blur(6px);
+  position: absolute; inset: 12px 4px -4px; border-radius: 0; background: rgba(0, 0, 0, 0.3); filter: blur(6px);
   transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1.5);
 }
 .pushEdge {
-  position: absolute; inset: 6px 0 0 0; border-radius: 14px; background: linear-gradient(180deg, #7e22ce, #581c87);
+  position: absolute; inset: 6px 0 0 0; border-radius: 0; background: linear-gradient(180deg, #7e22ce, #581c87);
+  transition: background 0.2s;
 }
 .pushFront {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 52px; padding: 0 1.7rem;
-  border-radius: 14px; font-size: 1rem; font-weight: 800; color: #111827; white-space: nowrap;
+  border-radius: 0; font-size: 1rem; font-weight: 800; color: #111827; white-space: nowrap;
   background: linear-gradient(180deg, #fdba74, #fb923c);
-  transform: translateY(-6px); transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1.5);
+  transform: translateY(-6px); transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1.5), background 0.2s, color 0.2s;
 }
 .ico { transition: transform 0.25s; }
-.push:hover .pushFront, .push:focus-visible .pushFront { transform: translateY(-9px); }
+.push:hover .pushFront, .push:focus-visible .pushFront {
+  transform: translateY(-9px); background: linear-gradient(180deg, #c084fc, #a855f7); color: #fff;
+}
+.push:hover .pushEdge, .push:focus-visible .pushEdge { background: linear-gradient(180deg, #6b21a8, #3b0764); }
 .push:hover .pushShadow, .push:focus-visible .pushShadow { transform: translateY(3px); }
 .push:hover .ico, .push:focus-visible .ico { transform: translateY(2px); }
 .push:active .pushFront { transform: translateY(-2px); transition-duration: 0.06s; }
@@ -79,11 +83,11 @@
 /* ---------- Secondary button ---------- */
 .ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 52px; margin-top: 6px; padding: 0 1.5rem;
-  border-radius: 14px; border: 2px solid #111827; font-weight: 800; color: #111827; text-decoration: none; background: transparent;
+  border-radius: 0; border: 2px solid #111827; font-weight: 800; color: #111827; text-decoration: none; background: transparent;
   transition: border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 .ghost:hover, .ghost:focus-visible {
-  border-color: #fb923c; background: rgba(251, 146, 60, 0.12); transform: translateY(-3px); box-shadow: 0 10px 22px rgba(251, 146, 60, 0.25); outline: none;
+  border-color: #a855f7; background: rgba(168, 85, 247, 0.12); transform: translateY(-3px); box-shadow: 0 10px 22px rgba(168, 85, 247, 0.3); outline: none;
 }
 .ghost:focus-visible { outline: 3px solid #6366f1; outline-offset: 3px; }
 .ghost:active { transform: translateY(0); }
@@ -92,15 +96,16 @@
 
 /* ---------- Small icon buttons ---------- */
 .social {
-  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; color: #111827; background: #fdba74;
-  transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 0; color: #111827; background: #fdba74;
+  transition: background 0.25s, color 0.25s, transform 0.25s, box-shadow 0.25s;
 }
-.social:hover, .social:focus-visible { background: #c084fc; transform: translateY(-3px) rotate(-6deg); box-shadow: 0 8px 18px rgba(168, 85, 247, 0.35); outline: none; }
+.social:hover, .social:focus-visible { background: #a855f7; color: #fff; transform: translateY(-3px) rotate(-6deg); box-shadow: 0 8px 18px rgba(168, 85, 247, 0.4); outline: none; }
 .social:focus-visible { outline: 3px solid #6366f1; outline-offset: 3px; }
 .social:active { transform: translateY(0) rotate(0); }
 
 /* ---------- When the black circle has covered the page ---------- */
 :global(html.reveal-dark) .ghost { border-color: rgba(255, 255, 255, 0.7); }
+:global(html.reveal-dark) .ghost:hover, :global(html.reveal-dark) .ghost:focus-visible { border-color: #a855f7; }
 :global(html.reveal-dark) .frame {
   background: radial-gradient(75% 60% at 50% 38%, rgba(251, 146, 60, 0.3), rgba(255, 255, 255, 0.06) 70%);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -108,7 +113,7 @@
 :global(html.reveal-dark) .dots { opacity: 0.4; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tilt, .block, .outline, .cutout, .pushFront, .pushShadow, .ghost, .social, .arrow, .ico { transition: none; }
+  .tilt, .block, .outline, .cutout, .pushFront, .pushEdge, .pushShadow, .ghost, .social, .arrow, .ico { transition: none; }
   .tilt { transform: none !important; }
   .cutout { transform: translateX(-50%) !important; }
   .dot { animation: none; }

@@ -181,7 +181,7 @@ export default function ExperienceSection() {
               type="button"
               aria-pressed={filter === f.key}
               onClick={() => changeFilter(f.key)}
-              className={`exp-chip rounded-full border-2 border-gray-900 px-4 py-1.5 text-sm font-semibold transition hover:-translate-y-0.5 hover:-rotate-2 ${
+              className={`exp-chip border-2 border-gray-900 px-4 py-1.5 text-sm font-semibold transition hover:-translate-y-0.5 hover:-rotate-2 ${
                 filter === f.key ? "bg-gray-900 text-white" : "text-gray-900"
               }`}
             >
@@ -192,10 +192,10 @@ export default function ExperienceSection() {
 
         {/* Timeline */}
         <div ref={timelineRef} className="relative">
-          <div className="exp-rail absolute left-2 top-0 bottom-0 w-0.5 rounded bg-gray-200">
+          <div className="exp-rail absolute left-2 top-0 bottom-0 w-0.5 bg-gray-200">
             <div
               ref={fillRef}
-              className="w-full rounded bg-gradient-to-b from-orange-400 to-purple-500"
+              className="w-full bg-gradient-to-b from-orange-400 to-purple-500"
               style={{ height: 0 }}
             />
           </div>
@@ -218,7 +218,7 @@ export default function ExperienceSection() {
                   {/* Dot */}
                   <span
                     aria-hidden="true"
-                    className={`exp-dot absolute left-0 top-5 h-[18px] w-[18px] rounded-full border-[3px] transition-all duration-300 ${
+                    className={`exp-dot absolute left-0 top-5 h-[18px] w-[18px] border-[3px] transition-all duration-300 ${
                       active
                         ? "exp-dot-active border-orange-400 bg-orange-400 scale-110 shadow-[0_0_0_6px_rgba(251,146,60,0.25)]"
                         : "border-gray-300 bg-gray-50"
@@ -227,7 +227,7 @@ export default function ExperienceSection() {
 
                   {/* Card */}
                   <div
-                    className={`exp-card rounded-xl border bg-white shadow-md transition-all duration-300 ${
+                    className={`exp-card border bg-white shadow-md transition-all duration-300 ${
                       active ? "exp-card-active border-orange-400 shadow-lg" : "border-gray-200"
                     }`}
                   >
@@ -236,7 +236,7 @@ export default function ExperienceSection() {
                       aria-expanded={open}
                       aria-controls={`exp-more-${index}`}
                       onClick={() => toggle(index)}
-                      className="flex w-full items-start justify-between gap-4 rounded-xl p-5 pb-2 text-left focus-visible:outline-2 focus-visible:outline-indigo-500"
+                      className="flex w-full items-start justify-between gap-4 p-5 pb-2 text-left focus-visible:outline-2 focus-visible:outline-indigo-500"
                     >
                       <span>
                         <span className="block font-mono text-lg font-semibold text-gray-900">
@@ -269,7 +269,7 @@ export default function ExperienceSection() {
                           {item.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="exp-tag rounded-full border border-orange-300/60 bg-orange-400/15 px-3 py-1 text-xs font-semibold text-orange-700"
+                              className="exp-tag border border-orange-300/60 bg-orange-400/15 px-3 py-1 text-xs font-semibold text-orange-700"
                             >
                               {tag}
                             </span>

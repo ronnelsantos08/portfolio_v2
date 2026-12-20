@@ -39,7 +39,7 @@
   .card {
     --ox: -13vw; --ry: 9deg; --lit: 0;
     position: absolute; left: 50%; top: 48%; width: min(460px, 86vw);
-    display: grid; gap: 0.85rem; padding: 1.8rem 1.8rem 1.6rem; border-radius: 16px;
+    display: grid; gap: 0.85rem; padding: 1.8rem 1.8rem 1.6rem; border-radius: 0;
     transform: translate3d(calc(-50% + var(--ox)), -50%, var(--z)) rotateY(var(--ry));
     background: linear-gradient(160deg, rgba(30, 22, 44, 0.93), rgba(8, 8, 16, 0.9));
     border: 1px solid rgba(251, 146, 60, calc(0.25 + var(--lit) * 0.65));
@@ -52,8 +52,8 @@
   .odd { --ox: 13vw; --ry: -9deg; }
   /* L-shaped corner brackets */
   .card::before, .card::after { content: ""; position: absolute; width: 22px; height: 22px; pointer-events: none; }
-  .card::before { top: -1px; left: -1px; border-top: 2px solid var(--or); border-left: 2px solid var(--or); border-top-left-radius: 16px; }
-  .card::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--or); border-right: 2px solid var(--or); border-bottom-right-radius: 16px; }
+  .card::before { top: -1px; left: -1px; border-top: 2px solid var(--or); border-left: 2px solid var(--or); }
+  .card::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--or); border-right: 2px solid var(--or); }
   
   .idx { font: 600 11px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.2em; color: var(--or); }
   .title {
@@ -63,12 +63,12 @@
   .desc { margin: 0; color: var(--mut); line-height: 1.6; }
   .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
   .chips li {
-    font: 600 0.74rem/1 ui-monospace, Menlo, Consolas, monospace; padding: 0.35rem 0.7rem; border-radius: 99px;
+    font: 600 0.74rem/1 ui-monospace, Menlo, Consolas, monospace; padding: 0.35rem 0.7rem; border-radius: 0;
     color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.55);
   }
   .btn {
     justify-self: start; display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.2rem;
-    padding: 0.7rem 1.4rem; border-radius: 99px; text-decoration: none; font-weight: 700; color: #05060b; background: var(--or);
+    padding: 0.7rem 1.4rem; border-radius: 0; text-decoration: none; font-weight: 700; color: #05060b; background: var(--or);
     box-shadow: 0 0 24px rgba(251, 146, 60, 0.5); pointer-events: none;
     transition: background 0.2s, color 0.2s, transform 0.2s;
   }
@@ -102,3 +102,4 @@
     .card, .odd { --ox: 0px; --ry: 0deg; padding: 1.4rem 1.4rem 1.3rem; }
     .hudBar { width: 110px; }
   }
+  
