@@ -6,7 +6,8 @@ import { useEffect, useRef } from "react";
 // Tuning knobs
 const SCREENS_TO_COVER = 2;   // scroll distance (in screen heights) for the circle to fill the page
 const MAX_PAGE_SHARE = 0.5;   // never more than this share of the whole page (short pages)
-const TEXT_FLIP_AT = 0.6;     // progress at which text turns white
+const TEXT_FLIP_AT = 0.6;     // progress at which text turns white (desktop)
+const MOBILE_FLIP_AT = 0.7;   // phones: the black fades in instead of a circle, so flip a little later
 const WAVE_SPEED = 0.0015;    // wave travel per scrolled pixel (lower = slower)
 const LATTICE_OPACITY = 0.6;  // dims the hex lattice so content stands out (lower = darker)
 
@@ -21,12 +22,20 @@ export default function ScrollReveal() {
     const ctx = canvas.getContext("2d");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Phones: fewer and bigger hexes, no running lights, redraw only while scrolling
+    // Phones: fewer and bigger hexes, no running lights, redraw only while scrolling,
+    // and the black background fades in (no growing circle)
     const lite = window.innerWidth < 768;
     const dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     const N = lite ? 14 : 28;
     const PULSES = lite ? 0 : 140;
     const UNIT_DIV = lite ? 10 : 20;
+    const flipAt = lite ? MOBILE_FLIP_AT : TEXT_FLIP_AT;
+
+    if (lite) {
+      overlay.style.clipPath = "none";
+      overlay.style.opacity = "0";
+      overlay.style.willChange = "opacity";
+    }
 
     // ---- Hex lattice (pointy-top hexes, circumradius 1) ----
     const SQ3 = Math.sqrt(3);
@@ -139,8 +148,13 @@ export default function ScrollReveal() {
       const raw = max > 0 ? Math.min(window.scrollY / distance, 1) : 0;
       progress = 1 - Math.pow(1 - raw, 2); // ease-out
 
-      const diagonal = Math.hypot(W, H) * 1.05;
-      overlay.style.clipPath = `circle(${progress * diagonal}px at 100% 100%)`;
+      if (lite) {
+        // Phones: the black background fades in with scroll
+        overlay.style.opacity = progress.toFixed(3);
+      } else {
+        const diagonal = Math.hypot(W, H) * 1.05;
+        overlay.style.clipPath = `circle(${progress * diagonal}px at 100% 100%)`;
+      }
 
       // Changing a variable on <html> restyles the whole page, so only do it when it really changes.
       // Once the Projects section has turned the page white, everything goes back to light mode.
@@ -149,7 +163,7 @@ export default function ScrollReveal() {
         root.style.setProperty("--reveal", rv);
         lastReveal = rv;
       }
-      root.classList.toggle("reveal-dark", !covered && progress > TEXT_FLIP_AT);
+      root.classList.toggle("reveal-dark", !covered && progress > flipAt);
     };
 
     const draw = (t) => {
@@ -274,7 +288,7 @@ export default function ScrollReveal() {
 
       if (covered !== lastCovered) {
         lastCovered = covered;
-        overlay.style.visibility = covered ? "hidden" : "visible"; // hide the black circle
+        overlay.style.visibility = covered ? "hidden" : "visible"; // hide the black background
         seenY = -1;
         drawnY = -1;
       }
