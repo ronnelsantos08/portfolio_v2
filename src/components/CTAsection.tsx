@@ -63,18 +63,9 @@ export default function CTASection() {
           </p>
 
           {/* Button */}
-          <a
-            href="https://m.me/ronnel.santos08"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${styles.push} keep-color`}
-          >
-            <span className={styles.shadow} aria-hidden="true" />
-            <span className={styles.edge} aria-hidden="true" />
-            <span className={styles.front}>
-              Get started
-              <ArrowRight size={20} aria-hidden="true" className={styles.arrow} />
-            </span>
+          <a href="#contact" className={`${styles.btn} keep-color`}>
+            Get started
+            <ArrowRight size={20} aria-hidden="true" />
           </a>
         </div>
 

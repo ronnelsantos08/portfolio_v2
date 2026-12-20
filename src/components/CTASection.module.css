@@ -36,4 +36,21 @@
   @media (prefers-reduced-motion: reduce) {
     .front, .edge, .shadow, .arrow { transition: none; }
   }
+  /* Button: flat orange with a black border, same hover as the footer links (.menu-link) */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+    min-height: 52px; padding: 0 1.8rem; border: 2px solid #111827; border-radius: 0;
+    background-color: #fb923c; color: #111827;
+    font-size: 1.05rem; font-weight: 800; text-decoration: none; white-space: nowrap; cursor: pointer;
+    transition: color 0.3s, transform 0.2s, border-color 0.2s;
+  }
+  .btn:hover, .btn:focus-visible {
+    color: #fff; transform: rotate(-3deg) scale(1.05); background-color: #6366f1; border-color: #6366f1;
+  }
+  .btn:focus-visible { outline: 3px solid #6366f1; outline-offset: 4px; }
+  .btn:active { transform: rotate(-3deg) scale(0.98); }
   
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .btn:hover, .btn:focus-visible, .btn:active { transform: none; }
+  }

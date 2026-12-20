@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import ParticleCutout from "./ParticleCutout";
-import { ArrowRight, Download, Facebook, Linkedin, Mail, MessageCircle } from "lucide-react";
+import { Download, Facebook, Linkedin, Mail, MessageCircle } from "lucide-react";
 import { useInView } from "react-intersection-observer";
 import styles from "./Hero.module.css";
 
@@ -98,12 +98,10 @@ export default function Hero() {
                 </div>
 
                 <ParticleCutout
-  src="/ronnel.png"
-  label="Ronnel, web developer and designer"
-  className={styles.cutout}
-/>
-
-               
+                  src="/ronnel.png"
+                  label="Ronnel, web developer and designer"
+                  className={styles.cutout}
+                />
 
                 <div className={`${styles.tag} keep-color`}>
                   <b>Ronnel</b>
@@ -127,24 +125,14 @@ export default function Hero() {
 
             {/* Buttons */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-4 lg:justify-start">
-              <a href="/RSCV.pdf" download className={`${styles.push} keep-color`}>
-                <span className={styles.pushShadow} aria-hidden="true" />
-                <span className={styles.pushEdge} aria-hidden="true" />
-                <span className={styles.pushFront}>
-                  <Download size={20} aria-hidden="true" className={styles.ico} />
-                  View Resume
-                </span>
+              <a href="/RSCV.pdf" download className={`${styles.btn} ${styles.btnSolid} keep-color`}>
+                <Download size={20} aria-hidden="true" />
+                View Resume
               </a>
 
-              <a
-                href="https://m.me/ronnel.santos08"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.ghost}
-              >
+              <a href="#contact" className={`${styles.btn} ${styles.btnLine}`}>
                 <MessageCircle size={20} aria-hidden="true" />
                 Let&apos;s talk
-                <ArrowRight size={18} aria-hidden="true" className={styles.arrow} />
               </a>
             </div>
 
