@@ -243,7 +243,7 @@ export default function Services() {
             s.lit = lit;
           }
         }
-        const active = Math.abs(t) < 250;
+        const active = t > -500 && t < 300;
         if (active !== s.active) {
           el.classList.toggle(styles.active, active);
           btns[i].tabIndex = active ? 0 : -1;

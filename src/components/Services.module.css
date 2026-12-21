@@ -25,6 +25,7 @@
   .ring {
     position: absolute; left: 50%; top: 48%; width: var(--d); height: var(--d); border-radius: 50%;
     visibility: hidden; will-change: transform, opacity;
+    pointer-events: none; /* decoration only; otherwise rings sit in front of the card and swallow clicks */
     box-shadow: 0 0 26px rgba(251, 146, 60, 0.3), inset 0 0 26px rgba(168, 85, 247, 0.2);
   }
   .ring i {

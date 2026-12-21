@@ -37,28 +37,32 @@ const categories: Category[] = [
 ];
 
 // The first project is the one shown on the phone. The other 13 form the ring.
+
 const projects: Project[] = [
   { category: "Business Website", name: "The JC Studios", url: "https://thejcstudios.com" },
   { category: "Business Website", name: "Pak and Go Restoration", url: "https://pakngo.com/" },
   { category: "Business Website", name: "D1 Skin Care", url: "https://codechallenge-xi.vercel.app/" },
   { category: "Business Website", name: "T&G Travelers", url: "#" },
-  { category: "Digital Invitation", name: "Wedding", url: "https://ourwedding-2rr6.vercel.app/" },
-  { category: "Digital Invitation", name: "JC Wedding", url: "https://jcwedding.thejcstudios.com" },
-  { category: "Digital Invitation", name: "Deanne and Ulysses", url: "http://ulyssesdeanne.thejcstudios.com/" },
-  { category: "Digital Invitation", name: "Julian and Christine", url: "https://jcwedding.thejcstudios.com/" },
-  { category: "Digital Invitation", name: "Tristan and Mara", url: "https://tmwedding.thejcstudios.com/" },
-  { category: "Digital Invitation", name: "Shen and Miel", url: "https://shenmiel.thejcstudios.com/" },
-  { category: "Digital Invitation", name: "Rustic theme Invitation", url: "https://webworks-invitation.my.canva.site/rustic-theme" },
-  { category: "Digital Invitation", name: "Old-Rose theme Invitation", url: "https://webworks-invitation.my.canva.site/old-rose" },
-  { category: "Digital Invitation", name: "Ocean theme Invitation", url: "https://webworks-invitation.my.canva.site/our-wedding" },
-  { category: "Digital Invitation", name: "Burgundy-brush theme Invitation", url: "https://webworks-invitation.my.canva.site/burgundy-brush" },
-  { category: "Digital Invitation", name: "Minimalist theme Invitation", url: "https://webworks-invitation.my.canva.site/minimalist" },
-  { category: "Digital Invitation", name: "Black-Gold theme Invitation", url: "https://webworks-invitation.my.canva.site/gold-black" },
-  { category: "Portfolio Website", name: "JC Portfolio", url: "/" },
-  { category: "Portfolio Website", name: "Emerson Portfolio", url: "/" },
-  { category: "Digital Product", name: "Logo and Banners", url: "/" },
-  { category: "Digital Product", name: "Video Editing", url: "/" },
+
+  { category: "Digital Invitation", name: "Wedding Digital Invitation", url: "https://ourwedding-2rr6.vercel.app/" },
+  { category: "Digital Invitation", name: "JC Wedding Digital Invitation", url: "https://jcwedding.thejcstudios.com" },
+  { category: "Digital Invitation", name: "Deanne & Ulysses Wedding Invitation", url: "http://ulyssesdeanne.thejcstudios.com/" },
+  { category: "Digital Invitation", name: "Julian & Christine Wedding Invitation", url: "https://jcwedding.thejcstudios.com/" },
+  { category: "Digital Invitation", name: "Tristan & Mara Wedding Invitation", url: "https://tmwedding.thejcstudios.com/" },
+  { category: "Digital Invitation", name: "Shen & Miel Wedding Invitation", url: "https://shenmiel.thejcstudios.com/" },
+  { category: "Digital Invitation", name: "Rustic Wedding Invitation", url: "https://webworks-invitation.my.canva.site/rustic-theme" },
+  { category: "Digital Invitation", name: "Old Rose Wedding Invitation", url: "https://webworks-invitation.my.canva.site/old-rose" },
+  { category: "Digital Invitation", name: "Ocean Wedding Invitation", url: "https://webworks-invitation.my.canva.site/our-wedding" },
+  { category: "Digital Invitation", name: "Burgundy Wedding Invitation", url: "https://webworks-invitation.my.canva.site/burgundy-brush" },
+  { category: "Digital Invitation", name: "Minimalist Wedding Invitation", url: "https://webworks-invitation.my.canva.site/minimalist" },
+  { category: "Digital Invitation", name: "Black and Gold Wedding Invitation", url: "https://webworks-invitation.my.canva.site/gold-black" },
+
+  { category: "Portfolio Website", name: "JC Portfolio Website", url: "/" },
+  { category: "Portfolio Website", name: "Emerson Portfolio Website", url: "/" },
+  { category: "Digital Product", name: "Logo and Banner Designs", url: "/" },
+  { category: "Digital Product", name: "Video Editing Projects", url: "/" },
 ];
+
 
 
 const RING = projects.length - 1; // 13 cards orbit the phone
@@ -209,7 +213,7 @@ function RingCard({
           <span className={`${styles.n} ${styles.mono}`}>{String(index + 1).padStart(2, "0")}</span>
           {project.category}
         </span>
-        <b className={styles.nm}>{project.name}</b>
+        <h3 className={styles.nm}>{project.name}</h3>
         <span className={`${styles.st} ${live ? styles.live : ""}`}>
           {live ? "Visit live ↗" : "Link coming soon"}
         </span>
@@ -952,6 +956,9 @@ export default function Projects() {
 
   return (
     <section id="projects" className="keep-color w-full">
+      <h2 className="sr-only">
+  Web Development and Design Projects by Ronnel Santos
+</h2>
       <div className={styles.root}>
         <div ref={storyRef} className={styles.story}>
           <div ref={stageRef} className={styles.stage}>

@@ -8,12 +8,15 @@ import { useInView } from "react-intersection-observer";
 import styles from "./Hero.module.css";
 
 const headline = [
-  "Web Developer",
-  "&",
-  "Designer",
-  "Creating",
-  "Digital",
-  "Experiences",
+  "Let's",
+  "create",
+  "your",
+  "business",
+  "website",
+  "today,",
+  "Because",
+  "why",
+  "not?",
 ];
 
 export default function Hero() {
@@ -74,7 +77,7 @@ export default function Hero() {
               }`}
               style={{ transitionDelay: `${index * 0.15}s` }}
             >
-              {word === "Designer" ? (
+              {word === "business" ? (
                 <span
                   tabIndex={0}
                   className="keep-color relative inline-block -rotate-6 transform rounded-2xl bg-orange-400 px-2 py-1 text-gray-900 transition-transform duration-500 ease-in-out hover:rotate-0 focus:rotate-0 active:rotate-0"
@@ -97,12 +100,13 @@ export default function Hero() {
         </h1>
 
         {/* Introduction */}
-        <p className="max-w-3xl text-center font-sans text-lg leading-relaxed text-gray-600 sm:text-2xl">
-          I&apos;m Ronnel Santos, a web developer and designer passionate
-          about building modern, responsive, and user-friendly websites.
-          I combine creative design with web technologies to create
-          engaging digital experiences that look great and work seamlessly.
-        </p>
+       {/* Introduction */}
+<p className="max-w-3xl text-center font-sans text-lg leading-relaxed text-gray-600 sm:text-2xl">
+  Why should you hire me? Simple. I make things work, turn your ideas
+  into reality, and deliver results that meet your expectations.
+  Your vision matters, and I&apos;m here to make sure the final
+  product is something you&apos;ll be happy with.
+</p>
 
         {/* Profile + intro */}
         <div
