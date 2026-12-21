@@ -48,11 +48,18 @@ const projects: Project[] = [
   { category: "Digital Invitation", name: "Julian and Christine", url: "https://jcwedding.thejcstudios.com/" },
   { category: "Digital Invitation", name: "Tristan and Mara", url: "https://tmwedding.thejcstudios.com/" },
   { category: "Digital Invitation", name: "Shen and Miel", url: "https://shenmiel.thejcstudios.com/" },
+  { category: "Digital Invitation", name: "Rustic theme Invitation", url: "https://webworks-invitation.my.canva.site/rustic-theme" },
+  { category: "Digital Invitation", name: "Old-Rose theme Invitation", url: "https://webworks-invitation.my.canva.site/old-rose" },
+  { category: "Digital Invitation", name: "Ocean theme Invitation", url: "https://webworks-invitation.my.canva.site/our-wedding" },
+  { category: "Digital Invitation", name: "Burgundy-brush theme Invitation", url: "https://webworks-invitation.my.canva.site/burgundy-brush" },
+  { category: "Digital Invitation", name: "Minimalist theme Invitation", url: "https://webworks-invitation.my.canva.site/minimalist" },
+  { category: "Digital Invitation", name: "Black-Gold theme Invitation", url: "https://webworks-invitation.my.canva.site/gold-black" },
   { category: "Portfolio Website", name: "JC Portfolio", url: "/" },
   { category: "Portfolio Website", name: "Emerson Portfolio", url: "/" },
   { category: "Digital Product", name: "Logo and Banners", url: "/" },
   { category: "Digital Product", name: "Video Editing", url: "/" },
 ];
+
 
 const RING = projects.length - 1; // 13 cards orbit the phone
 const BASE_VH = 840;  // scroll length of the original story (vh)
@@ -64,6 +71,9 @@ const PARTICLE_STEP_PHONE = 4;   // phones use a bigger step to stay smooth
 const WEB3FORMS_KEY = "7d960e6d-d2a9-46dd-ada8-7eefaf9efd21";
 const RING_TILT = 20; // how far the phone and ring roll together (degrees): left side down, right side up
 const GAP = 12;
+const BOTTOM_PAD = 28; // space kept free at the bottom of the screen (px)
+const FORM_GAP = 56;   // space between the end of the project list and the email form (px)
+const END_AT = 0.84;   // the section ends once the form is built (share of EXTRA_VH): scrolling then carries on to the next section
 
 // Featured projects shown beside the device
 const TABLET_INFO: PanelInfo = {
@@ -251,6 +261,7 @@ export default function Projects() {
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const pcRef = useRef<HTMLCanvasElement>(null);
   const mailRef = useRef<HTMLDivElement>(null);
+  const mcamRef = useRef<HTMLDivElement>(null);
 
   // Bridge between React state (the filter) and the scroll code below
   const filterRef = useRef<FilterKey>("all");
@@ -283,7 +294,8 @@ export default function Projects() {
     const filters = filtersRef.current;
     const pc = pcRef.current;
     const mail = mailRef.current;
-    if (!pc || !mail || !story || !stage || !wipe || !fx || !world || !ring || !tab || !pho || !tabScreen || !phoScreen || !tabImg || !phoImg || !panelL || !panelR || !hint || !bar || !pct || !stepsEl || !filters) return;
+    const mcam = mcamRef.current;
+    if (!pc || !mail || !mcam || !story || !stage || !wipe || !fx || !world || !ring || !tab || !pho || !tabScreen || !phoScreen || !tabImg || !phoImg || !panelL || !panelR || !hint || !bar || !pct || !stepsEl || !filters) return;
 
     const cards = cardRefs.current;
     const root = document.documentElement;
@@ -298,6 +310,10 @@ export default function Projects() {
     let lastPct = -1;
     let lastFilter: FilterKey = "all";
     let morphTimer: ReturnType<typeof setTimeout> | undefined;
+    let L = 0;       // how far the project list overflows the screen (px): this is how much it scrolls
+    let camMax = 0;  // how far the camera pans down to reach the email form (px)
+    let camS = 0;    // current camera position (px)
+    let topPad = 90; // space taken by the category chips at the top (px)
 
     // Layout of the final grid (recalculated on resize and when the filter changes)
     let cols = 5;
@@ -307,36 +323,49 @@ export default function Projects() {
     let grid: { x: number; y: number; v: boolean }[] = projects.map(() => ({ x: 0, y: 0, v: false }));
 
     const place = () => {
+      const vh = stage.clientHeight;
       const f = filterRef.current;
       const vis: number[] = [];
       projects.forEach((p, i) => {
         if (f === "all" || p.category === f) vis.push(i);
       });
       const m = vis.length;
-      const rows = Math.ceil(m / cols);
+      const rows = Math.max(1, Math.ceil(m / cols));
+      const listH = rows * ch + (rows - 1) * GAP;
+      const avail = vh - topPad - BOTTOM_PAD;
+      const fits = listH <= avail;
+      // Short list: centred on the screen. Long list: starts under the chips and scrolls with the page.
+      const top = fits ? topPad + (avail - listH) / 2 : topPad;
+      L = fits ? 0 : Math.ceil(listH - avail);
+      const oy = vh * 0.52; // the 3D world's origin, in stage coordinates
       grid = projects.map(() => ({ x: 0, y: 0, v: false }));
       vis.forEach((i, k) => {
         const r = Math.floor(k / cols);
         const c = k % cols;
         const rc = Math.min(cols, m - r * cols);
-        grid[i] = {
-          x: (c - (rc - 1) / 2) * (cw + GAP),
-          // Phones: the grid sits lower so the heading and chips above it stay clear
-          y: (r - (rows - 1) / 2) * (ch + GAP) + (window.innerWidth < 760 ? 46 : 34),
-          v: true,
-        };
+        grid[i] = { x: (c - (rc - 1) / 2) * (cw + GAP), y: top + ch / 2 + r * (ch + GAP) - oy, v: true };
       });
+
+      // The email form sits below the list; the camera pans down to it while the particles flow
+      const mailTop = top + listH + FORM_GAP;
+      mcam.style.setProperty("--mt", `${mailTop - oy}px`);
+      const mailBottom = mailTop + mail.offsetHeight;
+      // The camera stops with the form in the middle of the screen (never pushing its top off the screen)
+      const mailMid = (mailTop + mailBottom) / 2;
+      camMax = Math.max(L, Math.min(mailMid - vh / 2, mailTop - 16));
+      story.style.height = `calc(${BASE_VH + EXTRA_VH * END_AT}vh + ${L}px)`; // the list's own scroll length is added on top
     };
 
     const layout = () => {
       const vw = window.innerWidth;
-      const vh = window.innerHeight;
       cols = vw < 560 ? 2 : vw < 900 ? 3 : 5;
       cw = Math.min(210, (vw - 32 - (cols - 1) * GAP) / cols);
-      ch = Math.min(cw * 0.58, (vh - (vw < 760 ? 240 : 200)) / Math.ceil(projects.length / cols) - GAP);
+      ch = Math.max(72, cw * 0.58); // cards keep their size however many projects there are
       R = Math.max((cw + 16) / (2 * Math.sin(Math.PI / RING)), 240);
       stage.style.setProperty("--cw", `${cw}px`);
       stage.style.setProperty("--ch", `${ch}px`);
+      // The list starts below the category chips
+      topPad = filters.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 6;
       place();
     };
 
@@ -362,7 +391,7 @@ export default function Projects() {
         const y = my + gr.y - ch / 2;
         g.strokeStyle = "#fb923c";
         g.lineWidth = 2;
-        rr(g, x + 1, y + 1, cw - 2, ch - 2, 13);
+        rr(g, x + 1, y + 1, cw - 2, ch - 2, 0);
         g.stroke();
         g.fillStyle = "#6b7280";
         g.font = `10px ${SANS}`;
@@ -373,13 +402,13 @@ export default function Projects() {
         const live = /^https?:/.test(pj.url);
         if (live) {
           g.fillStyle = "#34d399";
-          rr(g, x + 12, y + ch - 27, 74, 18, 9);
+          rr(g, x + 12, y + ch - 27, 74, 18, 0);
           g.fill();
           g.fillStyle = "#064e3b";
         } else {
           g.strokeStyle = "#d1d5db";
           g.lineWidth = 1.5;
-          rr(g, x + 12, y + ch - 27, 74, 18, 9);
+          rr(g, x + 12, y + ch - 27, 74, 18, 0);
           g.stroke();
           g.fillStyle = "#6b7280";
         }
@@ -397,7 +426,7 @@ export default function Projects() {
         const r = el.getBoundingClientRect();
         if (r.width < 2 || r.height < 2) return;
         const x = r.left - sr.left;
-        const y = r.top - sr.top;
+        const y = r.top - sr.top + camS; // measured in page coordinates, whatever the camera position
         const w = r.width;
         const h = r.height;
         const cs = getComputedStyle(el);
@@ -437,11 +466,11 @@ export default function Projects() {
           g.stroke();
         } else if (kind === "who") {
           g.fillStyle = "#fff7ed";
-          rr(g, x, y, w, h, h / 2);
+          rr(g, x, y, w, h, 0);
           g.fill();
           g.strokeStyle = "rgba(251,146,60,.6)";
           g.lineWidth = 1.5;
-          rr(g, x + 1, y + 1, w - 2, h - 2, h / 2);
+          rr(g, x + 1, y + 1, w - 2, h - 2, 0);
           g.stroke();
           g.font = fontOf(cs);
           g.fillStyle = cs.color;
@@ -449,7 +478,7 @@ export default function Projects() {
         } else if (kind === "chip") {
           g.strokeStyle = "#d1d5db";
           g.lineWidth = 1.5;
-          rr(g, x + 1, y + 1, w - 2, h - 2, h / 2);
+          rr(g, x + 1, y + 1, w - 2, h - 2, 0);
           g.stroke();
           g.font = fontOf(cs);
           g.fillStyle = cs.color;
@@ -493,22 +522,25 @@ export default function Projects() {
 
     const buildParticles = () => {
       const W = stage.clientWidth;
-      const H = stage.clientHeight;
+      const Hs = stage.clientHeight;
+      const sr = stage.getBoundingClientRect();
+      const mr = mail.getBoundingClientRect();
+      const Hw = Math.ceil(Math.max(Hs, mr.bottom - sr.top + camS + 12)); // height of the whole list + form
       const ST = W < 760 ? PARTICLE_STEP_PHONE : PARTICLE_STEP_DESKTOP;
       pc.width = W;
-      pc.height = H;
+      pc.height = Hs;
       const c2 = pc.getContext("2d");
       if (!c2) return;
       const sample = (paint: (g: CanvasRenderingContext2D) => void) => {
         const o = document.createElement("canvas");
         o.width = W;
-        o.height = H;
+        o.height = Hw;
         const g = o.getContext("2d", { willReadFrequently: true });
         if (!g) return [] as number[];
         paint(g);
-        const d = g.getImageData(0, 0, W, H).data;
+        const d = g.getImageData(0, 0, W, Hw).data;
         const out: number[] = [];
-        for (let y = 0; y < H; y += ST) {
+        for (let y = 0; y < Hw; y += ST) {
           for (let x = 0; x < W; x += ST) {
             const i = (y * W + x) * 4;
             if (d[i + 3] > 128) out.push(x, y, d[i], d[i + 1], d[i + 2]);
@@ -521,11 +553,14 @@ export default function Projects() {
       const na = A.length / 5;
       const nb = B.length / 5;
       if (!na || !nb) return;
-      const winEl = mail.querySelector<HTMLElement>('[data-pt="win"]');
-      const sr = stage.getBoundingClientRect();
-      const wr = winEl ? winEl.getBoundingClientRect() : sr;
-      const fy = wr.top - sr.top;
-      const fh = Math.max(1, wr.height);
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (let i = 0; i < na; i++) {
+        const yy = A[i * 5 + 1];
+        if (yy < minY) minY = yy;
+        if (yy > maxY) maxY = yy;
+      }
+      const span = Math.max(1, maxY - minY);
       const N = Math.max(na, nb);
       const ax = new Float32Array(N);
       const ay = new Float32Array(N);
@@ -543,17 +578,18 @@ export default function Projects() {
         bx[i] = B[b]; by[i] = B[b + 1];
         ca[i * 3] = A[a + 2]; ca[i * 3 + 1] = A[a + 3]; ca[i * 3 + 2] = A[a + 4];
         cb[i * 3] = B[b + 2]; cb[i * 3 + 1] = B[b + 3]; cb[i * 3 + 2] = B[b + 4];
-        // Every piece streams down toward the bottom of the screen, then rises into its place
-        cx[i] = (ax[i] + bx[i]) / 2 + (Math.random() - 0.5) * 180;
-        cy[i] = H * (1 + Math.random() * 0.4);
-        // The bottom of the form fills first, the top last
-        dl[i] = clamp(1 - (by[i] - fy) / fh, 0, 1) * 0.6 + Math.random() * 0.4;
+        // Every piece pours down the page and settles into the form (the form is below the list)
+        cx[i] = (ax[i] + bx[i]) / 2 + (Math.random() - 0.5) * 200;
+        cy[i] = by[i] + 60 + Math.random() * 180;
+        // The cards at the bottom of the list crumble first, the ones at the top last
+        dl[i] = clamp(1 - (ay[i] - minY) / span, 0, 1) * 0.6 + Math.random() * 0.4;
       }
-      const img = c2.createImageData(W, H);
-      pf = { N, W, H, ST, ax, ay, bx, by, cx, cy, dl, ca, cb, img, buf: new Uint32Array(img.data.buffer), c2 };
+      const img = c2.createImageData(W, Hs);
+      pf = { N, W, H: Hs, ST, ax, ay, bx, by, cx, cy, dl, ca, cb, img, buf: new Uint32Array(img.data.buffer), c2 };
     };
 
-    const drawParticles = (q: number) => {
+    // Particles live in page coordinates; the camera position decides which part of the page is on screen
+    const drawParticles = (q: number, cam: number) => {
       if (!pf) return;
       const { N, W, H, ST, ax, ay, bx, by, cx, cy, dl, ca, cb, img, buf, c2 } = pf;
       const sz = ST - 1;
@@ -564,8 +600,9 @@ export default function Projects() {
         u = u < 0 ? 0 : u > 1 ? 1 : u;
         const e = u * u * (3 - 2 * u);
         const iu = 1 - e;
+        const y = Math.round(iu * iu * ay[i] + 2 * iu * e * cy[i] + e * e * by[i] - cam);
+        if (y < -sz || y >= H) continue; // off screen
         const x = Math.round(iu * iu * ax[i] + 2 * iu * e * cx[i] + e * e * bx[i]);
-        const y = Math.round(iu * iu * ay[i] + 2 * iu * e * cy[i] + e * e * by[i]);
         const k = i * 3;
         const col =
           (255 << 24) |
@@ -592,7 +629,13 @@ export default function Projects() {
       const r = story.getBoundingClientRect();
       const baseRange = (vh * BASE_VH) / 100 - vh;
       const p = clamp(-r.top / baseRange, 0, 1);
-      const q = clamp((-r.top - baseRange) / (r.height - baseRange - vh), 0, 1); // 0..1 through the particle part
+      const dd = Math.max(0, -r.top - baseRange); // px scrolled after the ring story
+      const P = (vh * EXTRA_VH) / 100;            // px of scroll for the particle part
+      const q = clamp((dd - L) / P, 0, 1);        // 0..1 through the particle part
+      // Camera: first the project list scrolls 1:1 with your scroll, then the view glides down to the form while the particles flow
+      const camE = spin ? easeInOut(seg(q, 0.2, 0.76)) : seg(q, 0.3, 0.5);
+      const S = dd <= L ? dd : L + (camMax - L) * camE;
+      camS = S;
 
       /* ---- Phase timings ---- */
       const t1 = easeOut(seg(p, 0, 0.14));          // tablet spins in and slows down
@@ -650,7 +693,8 @@ export default function Projects() {
       /* ---- Ring of projects around the phone ---- */
       const psi = spin ? 360 * rt : 0;
       // The whole 3D space (phone and ring together) rolls so the left side is down and the right side is up; only the ring spins
-      world.style.transform = `rotateZ(${-RING_TILT * tiltIn * (1 - sett)}deg)`;
+      world.style.transform = `translateY(${-S}px) rotateZ(${-RING_TILT * tiltIn * (1 - sett)}deg)`;
+      mcam.style.transform = `translateY(${-S}px)`;
       ring.style.transform = `rotateY(${psi}deg)`;
 
       // Free the cards' GPU layers whenever the ring isn't needed
@@ -716,7 +760,7 @@ export default function Projects() {
         lastReady = ready;
       }
       filters.style.opacity = String(seg(p, 0.92, 0.965) * (1 - seg(q, 0.05, 0.13)));
-      filters.style.pointerEvents = q > 0.08 ? "none" : "";
+      filters.style.visibility = q > 0.13 ? "hidden" : "";
 
       /* ---- Cards hold still, then fall as particles and rebuild as the email form ----
          q 0 - 0.2:    the project list stays put (the handover to particles happens at the very end of this hold)
@@ -727,7 +771,7 @@ export default function Projects() {
       if (showP && pf) {
         pc.style.visibility = "visible";
         pc.style.opacity = String(seg(q, 0.17, 0.2) * (1 - seg(q, 0.76, 0.8)));
-        drawParticles(q);
+        drawParticles(q, S);
       } else {
         pc.style.visibility = "hidden";
       }
@@ -909,7 +953,7 @@ export default function Projects() {
   return (
     <section id="projects" className="keep-color w-full">
       <div className={styles.root}>
-        <div ref={storyRef} className={styles.story} style={{ height: `${BASE_VH + EXTRA_VH}vh` }}>
+        <div ref={storyRef} className={styles.story}>
           <div ref={stageRef} className={styles.stage}>
             <div ref={wipeRef} className={styles.wipe}>
               <div ref={smokeRef} className={styles.smoke} />
@@ -1018,6 +1062,7 @@ export default function Projects() {
             </div>
 
             {/* Email section, built by the particles */}
+            <div ref={mcamRef} className={styles.mcam}>
             <div ref={mailRef} className={styles.mail}>
               <div className={styles.mailGrid}>
                 <div className={styles.cap}>
@@ -1120,6 +1165,7 @@ export default function Projects() {
                   </form>
                 </div>
               </div>
+            </div>
             </div>
 
             <span ref={hintRef} className={`${styles.hint} ${styles.mono}`}>Scroll ▾</span>
