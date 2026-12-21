@@ -1,5 +1,4 @@
 
-// src/app/layout.tsx
 import type { Metadata, Viewport } from "next";
 import Navbar from "@/components/Navbar";
 import "./globals.css";
@@ -26,31 +25,31 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://ronnelsantos.vercel.app"),
 
   title: {
-    default: "WebWorks | Intelligent Web Solutions",
-    template: "%s | WebWorks",
+    default: "Ronnel Santos | Web Developer & Web Designer",
+    template: "%s | Ronnel Santos",
   },
 
   description:
-    "WebWorks – Intelligent Web Solutions creates modern, responsive websites, personal portfolios, business websites, and custom digital experiences for individuals and businesses.",
+    "Ronnel Santos is a web developer and designer creating modern, responsive websites, creative user interfaces, and impactful digital experiences.",
 
-  applicationName: "WebWorks",
+  applicationName: "Ronnel Santos Portfolio",
 
   authors: [{ name: "Ronnel Santos" }],
-
   creator: "Ronnel Santos",
-  publisher: "WebWorks",
+  publisher: "Ronnel Santos",
 
   keywords: [
-    "WebWorks",
-    "WebWorks Intelligent Web Solutions",
-    "WebWorks Philippines",
-    "Web Development",
-    "Website Development",
-    "Business Website Development",
-    "Personal Portfolio Website",
-    "Custom Web Applications",
-    "Digital Solutions",
     "Ronnel Santos",
+    "Ronnel Santos Portfolio",
+    "Web Developer Philippines",
+    "Web Designer Philippines",
+    "Frontend Developer",
+    "React Developer",
+    "Next.js Developer",
+    "Website Development",
+    "Responsive Web Design",
+    "UI Design",
+    "WebWorks",
   ],
 
   alternates: {
@@ -84,17 +83,17 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "WebWorks | Intelligent Web Solutions",
+    title: "Ronnel Santos | Web Developer & Web Designer",
     description:
-      "Modern websites and practical digital solutions for individuals and businesses. Explore WebWorks by Ronnel Santos.",
+      "Explore Ronnel Santos' portfolio featuring modern websites, creative web design, and interactive digital experiences.",
     url: "https://ronnelsantos.vercel.app/",
-    siteName: "WebWorks – Intelligent Web Solutions",
+    siteName: "Ronnel Santos Portfolio",
     images: [
       {
         url: "/banner.webp",
         width: 1200,
         height: 630,
-        alt: "WebWorks – Intelligent Web Solutions",
+        alt: "Ronnel Santos - Web Developer and Designer",
       },
     ],
     locale: "en_PH",
@@ -103,9 +102,9 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "WebWorks | Intelligent Web Solutions",
+    title: "Ronnel Santos | Web Developer & Web Designer",
     description:
-      "Modern websites and digital solutions for individuals and businesses.",
+      "Discover my web development projects, creative designs, and digital experiences.",
     images: ["/banner.webp"],
   },
 
@@ -114,8 +113,38 @@ export const metadata: Metadata = {
   },
 
   appleWebApp: {
-    title: "WebWorks",
+    title: "Ronnel Santos",
   },
+};
+
+// Structured Data (JSON-LD)
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://ronnelsantos.vercel.app/#person",
+      name: "Ronnel Santos",
+      url: "https://ronnelsantos.vercel.app",
+      image: "https://ronnelsantos.vercel.app/ronnel.png",
+      jobTitle: "Web Developer & Web Designer",
+      sameAs: [
+        "https://facebook.com/ronnel.santos08",
+        "https://linkedin.com/in/ronnel-santos-16aba8280",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://ronnelsantos.vercel.app/#website",
+      url: "https://ronnelsantos.vercel.app",
+      name: "Ronnel Santos Portfolio",
+      description:
+        "Personal portfolio of Ronnel Santos, showcasing web development, web design, and digital projects.",
+      publisher: {
+        "@id": "https://ronnelsantos.vercel.app/#person",
+      },
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -135,6 +164,16 @@ export default function RootLayout({
       className={`${alumni.variable} ${russo.variable}`}
     >
       <body className="relative bg-gray-50 interactive-bg overflow-y-auto">
+
+        {/* Structured Data */}
+        <Script
+          id="structured-data"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
+
         <SpotlightGrid />
         <Navbar />
 
