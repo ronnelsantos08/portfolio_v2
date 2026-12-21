@@ -1073,7 +1073,7 @@ export default function Projects() {
             <div ref={mailRef} className={styles.mail}>
               <div className={styles.mailGrid}>
                 <div className={styles.cap}>
-                  <span className={`${styles.kicker} ${styles.mono}`} data-pt="text">◢ Contact</span>
+                  <span className={`${styles.kicker} ${styles.mono}`} data-pt="text"></span>
                   <h2 className={`${styles.ch} font-russo`}>
                     <span className={styles.chl} data-pt="text">Let&apos;s talk about</span>
                     <span className={styles.chl}>

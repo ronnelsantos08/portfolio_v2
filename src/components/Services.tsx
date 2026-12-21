@@ -422,12 +422,12 @@ export default function Services() {
             <div className={styles.vignette} aria-hidden="true" />
 
             <div className={styles.head}>
-              <span className={styles.kicker}>◢ Services</span>
-              <h2 className={`${styles.h} font-russo`}>What I offer</h2>
+            <span className={styles.kicker}>What I offer</span>
+<h2 className={`${styles.h} font-russo`}>How I Can Help</h2>
             </div>
 
             <div className={styles.hud} aria-hidden="true">
-              <span className={styles.hudLabel}>SERVICE</span>
+              <span className={styles.hudLabel}></span>
               <span ref={numRef} className={`${styles.hudNum} font-russo`}>
                 01
               </span>
