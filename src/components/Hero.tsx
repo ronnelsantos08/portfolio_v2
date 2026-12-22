@@ -103,7 +103,7 @@ export default function Hero() {
                 {/* 3D head: follows the cursor, and still scatters into particles like before.
                     Tune with: neck, show, particles={false}, showNeckLine (see HeadModel.tsx) */}
                 <HeadModel
-                  src="/models/ronnel.glb"
+                  src="/models/ronnel-web.glb"
                   label="Ronnel, web developer and designer"
                   className={`${styles.cutout} ${styles.cutout3d}`}
                 />
