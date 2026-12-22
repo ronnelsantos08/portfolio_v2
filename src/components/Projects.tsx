@@ -823,9 +823,8 @@ useEffect(() => {
         const leave = easeInOut(seg(p, 0.88, 0.95)); // sinks back after the ring
         const rise = enter * (1 - leave);
         design.style.visibility = rise > 0.001 ? "visible" : "hidden";
-        const word = design.firstElementChild as HTMLElement;
-        word.style.transform = `translateY(${(1 - rise) * 100}%)`;
-        word.style.clipPath = `inset(0 0 ${(1 - rise) * 100}% 0)`;
+        const word = design.querySelector("b");
+        if (word) word.style.transform = `translate3d(0,${(1 - rise) * 100}%,0)`;
       }
 
       panelL.classList.toggle(styles.on, p > 0.15 && p < 0.33);
@@ -984,10 +983,10 @@ useEffect(() => {
             </div>
 
             <div ref={designRef} className={styles.design} aria-hidden="true">
-            <span className={anton.className}>
-              <b>DESIGN</b>
-            </span>
-            </div>
+  <span className={anton.className}>
+    <b><i>DESIGN</i></b>
+  </span>
+</div>
 
             <header className={`${styles.hud} ${styles.mono}`}>
               <span>◢ Portfolio</span>

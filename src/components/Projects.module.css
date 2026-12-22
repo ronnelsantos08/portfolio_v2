@@ -501,17 +501,13 @@ div.card .fStatus {
   pointer-events: none; visibility: hidden;
 }
 .design span {
-  display: block; white-space: nowrap;
-  clip-path: inset(0 0 0 0);
-  font-size: 18vw; line-height: 1; font-weight: 400; color: #374151;
-  transform: translateY(100%); will-change: transform;
+  display: block; overflow: hidden; /* the mask */
+  font-size: min(32vw, 70vh); line-height: 1.2; white-space: nowrap; color: #374151;
 }
-
-.design span { font-size: min(32vw, 70vh); line-height: 1.2; }
-
-.design b { display: block; font-weight: 400; }
+.design b { display: block; font-weight: 400; transform: translate3d(0, 100%, 0); }
+.design i { display: block; font-style: normal; }
 
 @media (max-width: 759px) {
-  .design span { font-size: min(28vh, 65vw); scale: none; }
-  .design b { writing-mode: vertical-rl; rotate: 180deg; }
+  .design span { font-size: min(28vh, 65vw); }
+  .design i { writing-mode: vertical-rl; transform: rotate(180deg); }
 }
