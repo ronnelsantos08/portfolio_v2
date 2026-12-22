@@ -36,6 +36,10 @@
   transition: transform 0.2s ease-out;
   filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.28)); pointer-events: none; user-select: none; -webkit-user-drag: none;
 }
+/* The 3D canvas has no natural height like an <img>, so give it a shape.
+   It shows the whole model: about as wide as the card, a bit taller than it,
+   so the head rises above the frame. Bigger second number = taller. */
+.cutout3d { width: min(100%, calc(100vw - 24px)); aspect-ratio: 1 / 1.4; }
 
 /* Name tag (bottom, hides the straight cut at his waist) */
 .tag {
