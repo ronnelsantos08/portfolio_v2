@@ -36,7 +36,7 @@ type Props = {
 };
 
 export default function Preloader({
-  model = "/models/ronnel.glb",
+  model = "/models/ronnel-web.glb",
   images = ["/ronnel.png"],
   minMs = 2400,
   maxMs = 25000,
