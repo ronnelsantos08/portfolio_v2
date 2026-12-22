@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import ParticleCutout from "./ParticleCutout";
 import { createHeadUniforms, patchMaterial } from "./headRig";
 import { createParticleLayer, type ParticleLayer } from "./particleLayer";
+import { finishTask } from "./loadingStore";
 
 type Cursor = { current: { x: number; y: number } };
 type DrawFn = ((src: HTMLCanvasElement) => void) | null;
@@ -163,11 +164,30 @@ function CursorLight({ cursor }: { cursor: Cursor }) {
 // Renders the 3D scene, then hands the finished frame to the particle layer,
 // which is the canvas people actually see.
 function Bridge({ draw }: { draw: { current: DrawFn } }) {
+  const announced = useRef(false);
   useFrame(({ gl, scene, camera }) => {
     gl.render(scene, camera);
     draw.current?.(gl.domElement);
+    if (!announced.current) {
+      announced.current = true;
+      finishTask("model"); // first frame with the model is on screen: the loader can open
+    }
   }, 1);
   return null;
+}
+
+// If the model fails to load, show your photo instead of crashing the page
+class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    finishTask("model");
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
 }
 
 type Props = {
@@ -214,6 +234,10 @@ export default function HeadModel({
       setWebgl(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (webgl === false) finishTask("model"); // no WebGL: the photo fallback is shown, nothing to wait for
+  }, [webgl]);
 
   useEffect(() => {
     if (!webgl) return;
@@ -277,46 +301,48 @@ export default function HeadModel({
   const fill = { position: "absolute", inset: 0, width: "100%", height: "100%" } as const;
 
   return (
-    <div ref={wrapRef} className={className} role="img" aria-label={label}>
-      {/* What people see: the 3D render drawn into a 2D canvas, with the scatter on top */}
-      <canvas ref={outRef} style={fill} />
-      {/* The real 3D canvas stays invisible and just feeds the one above.
-          `flat` = no tone mapping, so colors are not changed. */}
-      <Canvas
-        flat
-        orthographic
-        dpr={2}
-        frameloop={visible ? "always" : "never"}
-        gl={{ alpha: true, antialias: true }}
-        camera={{ position: [0, 0, 10], near: 0.1, far: 100 }}
-        style={{ ...fill, opacity: 0, pointerEvents: "none" }}
-        onCreated={({ gl }) => {
-          gl.domElement.addEventListener("webglcontextlost", () =>
-            console.warn("HeadModel: the GPU lost the WebGL context (the textures may be too big). Compress the model.")
-          );
-        }}
-      >
-        {!photo && (
-          <>
-            <ambientLight intensity={2.0} />
-            <directionalLight position={[2, 3, 4]} intensity={1.0} />
-            <directionalLight position={[-3, 1, -3]} intensity={0.5} color="#8fb4ff" />
-            <CursorLight cursor={cursor} />
-          </>
-        )}
-        <Model
-          src={src}
-          cursor={cursor}
-          neck={neck}
-          blend={blend}
-          show={show}
-          facing={facing}
-          photo={photo}
-          showNeckLine={showNeckLine}
-          calm={calm}
-        />
-        <Bridge draw={drawRef} />
-      </Canvas>
-    </div>
+    <Boundary fallback={<ParticleCutout src={fallbackSrc} label={label} className={className} />}>
+      <div ref={wrapRef} className={className} role="img" aria-label={label}>
+        {/* What people see: the 3D render drawn into a 2D canvas, with the scatter on top */}
+        <canvas ref={outRef} style={fill} />
+        {/* The real 3D canvas stays invisible and just feeds the one above.
+            `flat` = no tone mapping, so colors are not changed. */}
+        <Canvas
+          flat
+          orthographic
+          dpr={2}
+          frameloop={visible ? "always" : "never"}
+          gl={{ alpha: true, antialias: true }}
+          camera={{ position: [0, 0, 10], near: 0.1, far: 100 }}
+          style={{ ...fill, opacity: 0, pointerEvents: "none" }}
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener("webglcontextlost", () =>
+              console.warn("HeadModel: the GPU lost the WebGL context (the textures may be too big). Compress the model.")
+            );
+          }}
+        >
+          {!photo && (
+            <>
+              <ambientLight intensity={2.0} />
+              <directionalLight position={[2, 3, 4]} intensity={1.0} />
+              <directionalLight position={[-3, 1, -3]} intensity={0.5} color="#8fb4ff" />
+              <CursorLight cursor={cursor} />
+            </>
+          )}
+          <Model
+            src={src}
+            cursor={cursor}
+            neck={neck}
+            blend={blend}
+            show={show}
+            facing={facing}
+            photo={photo}
+            showNeckLine={showNeckLine}
+            calm={calm}
+          />
+          <Bridge draw={drawRef} />
+        </Canvas>
+      </div>
+    </Boundary>
   );
 }

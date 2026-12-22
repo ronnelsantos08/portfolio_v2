@@ -1,3 +1,4 @@
+
 import type { NextConfig } from "next";
 
 // One directive per line so it is easy to read and edit.
@@ -24,6 +25,12 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Allow local network access during development.
+  allowedDevOrigins: [
+    "192.168.1.210",
+    "localhost",
+  ],
+
   productionBrowserSourceMaps: true, // enable source maps in production
 
   async headers() {
@@ -42,11 +49,6 @@ const nextConfig: NextConfig = {
 
           // Cross-Origin-Opener-Policy
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-
-          // NOTE: Cross-Origin-Embedder-Policy (require-corp) was removed on purpose.
-          // It blocks every cross-origin image, video and iframe that doesn't send
-          // a CORP header (Bunny player, thumbnails, Drive), and it is only needed
-          // for SharedArrayBuffer / cross-origin isolation, which this site doesn't use.
 
           // Clickjacking protection
           { key: "X-Frame-Options", value: "DENY" },

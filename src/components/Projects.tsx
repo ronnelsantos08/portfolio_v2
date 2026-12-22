@@ -63,8 +63,6 @@ const projects: Project[] = [
   { category: "Digital Product", name: "Video Editing Projects", url: "/" },
 ];
 
-
-
 const RING = projects.length - 1; // 13 cards orbit the phone
 const BASE_VH = 840;  // scroll length of the original story (vh)
 const EXTRA_VH = 560; // extra scroll after the grid: cards -> particles -> email form
@@ -96,7 +94,7 @@ const PHONE_INFO: PanelInfo = {
   url: "https://thejcstudios.com",
 };
 
-const STEPS = ["01 Tablet", "02 Mobile", "03 More", "04 Archive"];
+const STEPS = ["Tablet", "Mobile", "More", "Archive"];
 
 // Rounded-rect path that also works where ctx.roundRect is missing
 const rr = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number | number[]) => {
@@ -195,7 +193,7 @@ const DetailPanel = forwardRef<HTMLElement, { info: PanelInfo; side: "left" | "r
   }
 );
 
-/* ---------- Card that orbits the phone, then settles into the grid ---------- */
+/* ---------- Project folder: orbits the phone, then settles into the list ---------- */
 function RingCard({
   project,
   index,
@@ -209,13 +207,17 @@ function RingCard({
   const body = (
     <>
       <div className={styles.cf}>
-        <span className={styles.meta}>
-          <span className={`${styles.n} ${styles.mono}`}>{String(index + 1).padStart(2, "0")}</span>
-          {project.category}
-        </span>
-        <h3 className={styles.nm}>{project.name}</h3>
-        <span className={`${styles.st} ${live ? styles.live : ""}`}>
-          {live ? "Visit live ↗" : "Link coming soon"}
+        {/* back of the folder (with its tab), the sheet of paper, then the front of the folder on top */}
+        <span className={styles.bk} aria-hidden="true" />
+        <div className={styles.pp}>
+          <span className={styles.meta}>{project.category}</span>
+          <h3 className={styles.nm}>{project.name}</h3>
+          <span className={`${styles.st} ${live ? styles.live : ""}`}>
+            {live ? "Visit live ↗" : "Link coming soon"}
+          </span>
+        </div>
+        <span className={styles.ft} aria-hidden="true">
+          <i className={`${styles.lb} ${styles.mono}`}>{String(index + 1).padStart(2, "0")}</i>
         </span>
       </div>
       <div className={styles.cb} />
@@ -364,7 +366,7 @@ export default function Projects() {
       const vw = window.innerWidth;
       cols = vw < 560 ? 2 : vw < 900 ? 3 : 5;
       cw = Math.min(210, (vw - 32 - (cols - 1) * GAP) / cols);
-      ch = Math.max(72, cw * 0.58); // cards keep their size however many projects there are
+      ch = Math.max(100, cw * 0.74); // folders need a little more height than flat cards: the paper sticks out of the top
       R = Math.max((cw + 16) / (2 * Math.sin(Math.PI / RING)), 240);
       stage.style.setProperty("--cw", `${cw}px`);
       stage.style.setProperty("--ch", `${ch}px`);
@@ -384,6 +386,8 @@ export default function Projects() {
     let pf: PF | null = null;
     const SANS = "ui-sans-serif, system-ui, sans-serif";
 
+    // The folders as they sit in the list. Only the outlines and the text are painted (not big filled areas),
+    // so the number of particles stays small.
     const paintSource = (g: CanvasRenderingContext2D) => {
       const mx = stage.clientWidth / 2;
       const my = stage.clientHeight * 0.52;
@@ -393,31 +397,43 @@ export default function Projects() {
         if (!gr || !gr.v) return;
         const x = mx + gr.x - cw / 2;
         const y = my + gr.y - ch / 2;
+        const bt = y + ch * 0.2;   // top edge of the folder back
+        const tb = y + ch * 0.11;  // top of the tab
+        const tw = cw * 0.38;      // tab width
+
+        // folder outline with its tab
         g.strokeStyle = "#fb923c";
         g.lineWidth = 2;
-        rr(g, x + 1, y + 1, cw - 2, ch - 2, 0);
+        g.beginPath();
+        g.moveTo(x + 1, y + ch - 1);
+        g.lineTo(x + 1, bt);
+        g.lineTo(x + tw * 0.07, tb);
+        g.lineTo(x + tw * 0.86, tb);
+        g.lineTo(x + tw, bt);
+        g.lineTo(x + cw - 1, bt);
+        g.lineTo(x + cw - 1, y + ch - 1);
+        g.closePath();
         g.stroke();
+
+        // the paper
+        g.strokeStyle = "#fdba74";
+        g.lineWidth = 1.5;
+        g.strokeRect(x + cw * 0.06, y + ch * 0.09, cw * 0.88, ch * 0.37);
+        const tx = x + cw * 0.06 + 10;
+        const tmax = cw * 0.88 - 20;
         g.fillStyle = "#6b7280";
         g.font = `10px ${SANS}`;
-        g.fillText(pj.category, x + 12, y + ch * 0.2, cw - 24);
+        g.fillText(pj.category.toUpperCase(), tx, y + ch * 0.17, tmax);
         g.fillStyle = "#111827";
-        g.font = `700 ${Math.round(clamp(cw * 0.07, 12, 15))}px ${SANS}`;
-        g.fillText(pj.name, x + 12, y + ch * 0.46, cw - 24);
-        const live = /^https?:/.test(pj.url);
-        if (live) {
-          g.fillStyle = "#34d399";
-          rr(g, x + 12, y + ch - 27, 74, 18, 0);
-          g.fill();
-          g.fillStyle = "#064e3b";
-        } else {
-          g.strokeStyle = "#d1d5db";
-          g.lineWidth = 1.5;
-          rr(g, x + 12, y + ch - 27, 74, 18, 0);
-          g.stroke();
-          g.fillStyle = "#6b7280";
-        }
-        g.font = `700 10px ${SANS}`;
-        g.fillText(live ? "Visit live" : "Coming soon", x + 20, y + ch - 18);
+        g.font = `700 ${Math.round(clamp(cw * 0.065, 11, 14))}px ${SANS}`;
+        g.fillText(pj.name, tx, y + ch * 0.3, tmax);
+
+        // front edge of the folder and its number
+        g.fillStyle = "#fb923c";
+        g.fillRect(x, y + ch * 0.46, cw, 5);
+        g.fillStyle = "#7c2d12";
+        g.font = `700 11px ${SANS}`;
+        g.fillText(String(i + 1).padStart(2, "0"), x + 11, y + ch - 14);
       });
     };
 
@@ -957,8 +973,8 @@ export default function Projects() {
   return (
     <section id="projects" className="keep-color w-full">
       <h2 className="sr-only">
-  Web Development and Design Projects by Ronnel Santos
-</h2>
+        Web Development and Design Projects by Ronnel Santos
+      </h2>
       <div className={styles.root}>
         <div ref={storyRef} className={styles.story}>
           <div ref={stageRef} className={styles.stage}>
@@ -969,7 +985,7 @@ export default function Projects() {
             <div className={styles.frame} />
 
             <header className={`${styles.hud} ${styles.mono}`}>
-              <span>◢ Portfolio // Projects</span>
+              <span>◢ Portfolio</span>
               <ol ref={stepsRef} className={styles.steps}>
                 {STEPS.map((s) => (
                   <li key={s}>{s}</li>

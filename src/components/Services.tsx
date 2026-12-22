@@ -373,9 +373,7 @@ export default function Services() {
                   className={`${styles.card} ${i % 2 ? styles.odd : ""}`}
                   style={{ "--z": `${-i * GAP}px` } as CSSProperties}
                 >
-                  <span className={styles.idx}>
-                    {pad(i + 1)} / {pad(n)}
-                  </span>
+            
                   <h3 className={`${styles.title} font-russo`}>
                     <span className={styles.sr}>{s.name}</span>
                     <span
@@ -422,7 +420,7 @@ export default function Services() {
             <div className={styles.vignette} aria-hidden="true" />
 
             <div className={styles.head}>
-            <span className={styles.kicker}>What I offer</span>
+           
 <h2 className={`${styles.h} font-russo`}>How I Can Help</h2>
             </div>
 

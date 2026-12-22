@@ -4,16 +4,20 @@ import { useRef } from "react";
 import dynamic from "next/dynamic";
 import { Download, Facebook, Linkedin, Mail, MessageCircle } from "lucide-react";
 import { useInView } from "react-intersection-observer";
+import { useSiteReady } from "./loadingStore";
 import styles from "./Hero.module.css";
 
 // The 3D head only runs in the browser (it needs WebGL)
 const HeadModel = dynamic(() => import("./HeadModel"), { ssr: false });
 
-const headline = ["Crafting", "ideas", "into", "Impactful", "Experiences"];
+const headline = ["Let's", "build", "your", "business", "website,", "because", "why", "not?"];
 
 export default function Hero() {
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.3 });
-  const { ref: introRef, inView: introIn } = useInView({ triggerOnce: true, threshold: 0.15 });
+  const ready = useSiteReady(); // true once the preloader has opened
+  const { ref, inView: seen } = useInView({ triggerOnce: true, threshold: 0.3 });
+  const { ref: introRef, inView: introSeen } = useInView({ triggerOnce: true, threshold: 0.15 });
+  const inView = seen && ready;
+  const introIn = introSeen && ready;
   const tiltRef = useRef<HTMLDivElement>(null);
 
   // The photo card tilts toward the mouse, and the cutout shifts slightly the other way (mouse only)
@@ -51,7 +55,7 @@ export default function Hero() {
               }`}
               style={{ transitionDelay: `${index * 0.15}s` }}
             >
-              {word === "ideas" ? (
+              {word === "build" ? (
                 <span
                   tabIndex={0}
                   className="keep-color relative inline-block -rotate-6 transform rounded-2xl bg-orange-400 px-2 py-1 text-gray-900 transition-transform duration-500 ease-in-out hover:rotate-0 focus:rotate-0 active:rotate-0"
@@ -74,8 +78,8 @@ export default function Hero() {
 
         {/* Subtext */}
         <p className="max-w-3xl text-center font-sans text-lg leading-relaxed text-gray-600 sm:text-2xl">
-          I&apos;m a web developer and designer, crafting clean, user-friendly interfaces and interactive experiences.
-          I combine creativity with code to build websites that not only look great but work seamlessly.
+        Looking for leads, better website rankings, or the right search intent? Why do all the hard work yourself when I can handle it for you?
+        Sit back, relax, and let me take care of the research, SEO, and lead generation while you focus on growing your business.
         </p>
 
         {/* Profile + intro */}
@@ -103,13 +107,13 @@ export default function Hero() {
                 {/* 3D head: follows the cursor, and still scatters into particles like before.
                     Tune with: neck, show, particles={false}, showNeckLine (see HeadModel.tsx) */}
                 <HeadModel
-                  src="/models/ronnel-web.glb"
+                  src="/models/ronnel.glb"
                   label="Ronnel, web developer and designer"
                   className={`${styles.cutout} ${styles.cutout3d}`}
                 />
 
                 <div className={`${styles.tag} keep-color`}>
-                  <b>Ronnel</b>
+                  <b>Ronnel Santos</b>
                   <span>Web Developer &amp; Designer</span>
                 </div>
               </div>
@@ -122,10 +126,9 @@ export default function Hero() {
               introIn ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
             }`}
           >
-            <h2 className="font-russo mb-4 text-2xl font-bold text-gray-900 sm:text-3xl">Hi, I&apos;m Ronnel</h2>
+            <h2 className="font-russo mb-4 text-2xl font-bold text-gray-900 sm:text-3xl">What I can bring to the table?</h2>
             <p className="font-sans text-lg text-gray-600 sm:text-2xl">
-              Let&apos;s create clean, modern, and impactful websites together. I&apos;ll help turn your ideas into
-              interactive and visually appealing digital experiences.
+            From building responsive websites to SEO research, lead generation, and keyword analysis, I'm here to help bring your ideas to life and make your online presence stand out.
             </p>
 
             {/* Buttons */}
