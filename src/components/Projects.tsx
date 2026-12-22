@@ -2,7 +2,8 @@
 
 import { forwardRef, useEffect, useRef, useState } from "react";
 import styles from "./Projects.module.css";
-
+import { Anton } from "next/font/google";
+const anton = Anton({ weight: "400", subsets: ["latin"] });
 type Category =
   | "Business Website"
   | "Digital Invitation"
@@ -169,6 +170,7 @@ function makeSmoke(): string {
   return cv.toDataURL("image/png");
 }
 
+
 /* ---------- Details panel (left or right) ---------- */
 const DetailPanel = forwardRef<HTMLElement, { info: PanelInfo; side: "left" | "right" }>(
   function DetailPanel({ info, side }, ref) {
@@ -251,7 +253,7 @@ export default function Projects() {
   const [sentVia, setSentVia] = useState<"api" | "mail">("api");
   const [sending, setSending] = useState(false);
   const [fail, setFail] = useState("");
-
+  const designRef = useRef<HTMLDivElement>(null);
   const storyRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const wipeRef = useRef<HTMLDivElement>(null);
@@ -281,10 +283,10 @@ export default function Projects() {
   const filterRef = useRef<FilterKey>("all");
   const apiRef = useRef<{ refilter: () => void } | null>(null);
 
-  // Build the smoke texture once
-  useEffect(() => {
-    if (smokeRef.current) smokeRef.current.style.backgroundImage = `url(${makeSmoke()})`;
-  }, []);
+ // Build the smoke texture once
+useEffect(() => {
+  if (smokeRef.current) smokeRef.current.style.backgroundImage = `url(${makeSmoke()})`;
+}, []);
 
   useEffect(() => {
     const story = storyRef.current;
@@ -815,6 +817,17 @@ export default function Projects() {
         lastCover = cover;
       }
 
+      const design = designRef.current;
+      if (design) {
+        const enter = easeOut(seg(p, 0.49, 0.72)); // rises after the white swipe
+        const leave = easeInOut(seg(p, 0.88, 0.95)); // sinks back after the ring
+        const rise = enter * (1 - leave);
+        design.style.visibility = rise > 0.001 ? "visible" : "hidden";
+        const word = design.firstElementChild as HTMLElement;
+        word.style.transform = `translateY(${(1 - rise) * 100}%)`;
+        word.style.clipPath = `inset(0 0 ${(1 - rise) * 100}% 0)`;
+      }
+
       panelL.classList.toggle(styles.on, p > 0.15 && p < 0.33);
       panelR.classList.toggle(styles.on, p > 0.5 && p < 0.6);
 
@@ -965,11 +978,16 @@ export default function Projects() {
       <div className={styles.root}>
         <div ref={storyRef} className={styles.story}>
           <div ref={stageRef} className={styles.stage}>
-            <div ref={wipeRef} className={styles.wipe}>
+          <div ref={wipeRef} className={styles.wipe}>
               <div ref={smokeRef} className={styles.smoke} />
               <div className={styles.solid} />
             </div>
-            <div className={styles.frame} />
+
+            <div ref={designRef} className={styles.design} aria-hidden="true">
+            <span className={anton.className}>
+              <b>DESIGN</b>
+            </span>
+            </div>
 
             <header className={`${styles.hud} ${styles.mono}`}>
               <span>◢ Portfolio</span>

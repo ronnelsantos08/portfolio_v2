@@ -494,3 +494,24 @@ div.card .fStatus {
   overflow: hidden;
 }
 .card .fStatus { padding: 0.15rem 0.45rem; font-size: 10px; }
+
+.design {
+  position: absolute; inset: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none; visibility: hidden;
+}
+.design span {
+  display: block; white-space: nowrap;
+  clip-path: inset(0 0 0 0);
+  font-size: 18vw; line-height: 1; font-weight: 400; color: #374151;
+  transform: translateY(100%); will-change: transform;
+}
+
+.design span { font-size: min(32vw, 70vh); line-height: 1.2; }
+
+.design b { display: block; font-weight: 400; }
+
+@media (max-width: 759px) {
+  .design span { font-size: min(28vh, 65vw); scale: none; }
+  .design b { writing-mode: vertical-rl; rotate: 180deg; }
+}
