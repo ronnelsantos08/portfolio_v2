@@ -207,18 +207,15 @@ function RingCard({
   const body = (
     <>
       <div className={styles.cf}>
-        {/* back of the folder (with its tab), the sheet of paper, then the front of the folder on top */}
-        <span className={styles.bk} aria-hidden="true" />
-        <div className={styles.pp}>
-          <span className={styles.meta}>{project.category}</span>
-          <h3 className={styles.nm}>{project.name}</h3>
-          <span className={`${styles.st} ${live ? styles.live : ""}`}>
-            {live ? "Visit live ↗" : "Link coming soon"}
-          </span>
+        <span className={styles.fBack} aria-hidden="true"><i /></span>
+        <span className={styles.fPaper} aria-hidden="true" />
+        <span className={styles.fFront} aria-hidden="true"><i /></span>
+        <span className={styles.fTab} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+        <div className={styles.fText}>
+          <span className={styles.fMeta}>{project.category}</span>
+          <h3 className={styles.fName}>{project.name}</h3>
+          <span className={styles.fStatus}>{live ? "Visit live ↗" : "Link coming soon"}</span>
         </div>
-        <span className={styles.ft} aria-hidden="true">
-          <i className={`${styles.lb} ${styles.mono}`}>{String(index + 1).padStart(2, "0")}</i>
-        </span>
       </div>
       <div className={styles.cb} />
     </>
@@ -231,6 +228,17 @@ function RingCard({
   ) : (
     <div ref={setRef} className={styles.card}>
       {body}
+    </div>
+  );
+}
+
+/* Stacked slices that give a device its thickness */
+function Edges() {
+  return (
+    <div className={styles.edges} aria-hidden="true">
+      {Array.from({ length: 9 }, (_, i) => (
+        <i key={i} style={{ "--i": i } as React.CSSProperties} />
+      ))}
     </div>
   );
 }
@@ -365,8 +373,8 @@ export default function Projects() {
     const layout = () => {
       const vw = window.innerWidth;
       cols = vw < 560 ? 2 : vw < 900 ? 3 : 5;
-      cw = Math.min(210, (vw - 32 - (cols - 1) * GAP) / cols);
-      ch = Math.max(100, cw * 0.74); // folders need a little more height than flat cards: the paper sticks out of the top
+      cw = Math.min(170, (vw - 32 - (cols - 1) * GAP) / cols);
+      ch = Math.max(96, cw * 0.68);
       R = Math.max((cw + 16) / (2 * Math.sin(Math.PI / RING)), 240);
       stage.style.setProperty("--cw", `${cw}px`);
       stage.style.setProperty("--ch", `${ch}px`);
@@ -397,43 +405,22 @@ export default function Projects() {
         if (!gr || !gr.v) return;
         const x = mx + gr.x - cw / 2;
         const y = my + gr.y - ch / 2;
-        const bt = y + ch * 0.2;   // top edge of the folder back
-        const tb = y + ch * 0.11;  // top of the tab
-        const tw = cw * 0.38;      // tab width
-
-        // folder outline with its tab
-        g.strokeStyle = "#fb923c";
-        g.lineWidth = 2;
+        g.strokeStyle = "#f2c27b";
+        g.lineWidth = 2.5;
         g.beginPath();
-        g.moveTo(x + 1, y + ch - 1);
-        g.lineTo(x + 1, bt);
-        g.lineTo(x + tw * 0.07, tb);
-        g.lineTo(x + tw * 0.86, tb);
-        g.lineTo(x + tw, bt);
-        g.lineTo(x + cw - 1, bt);
-        g.lineTo(x + cw - 1, y + ch - 1);
+        [[0, 0], [0.9, 0], [0.93, 0.03], [1, 0.06], [1, 0.34], [0.93, 0.4], [0.93, 1], [0, 1]].forEach(([a, b], k) => {
+          if (k) g.lineTo(x + a * cw, y + b * ch);
+          else g.moveTo(x + a * cw, y + b * ch);
+        });
         g.closePath();
         g.stroke();
-
-        // the paper
-        g.strokeStyle = "#fdba74";
-        g.lineWidth = 1.5;
-        g.strokeRect(x + cw * 0.06, y + ch * 0.09, cw * 0.88, ch * 0.37);
-        const tx = x + cw * 0.06 + 10;
-        const tmax = cw * 0.88 - 20;
-        g.fillStyle = "#6b7280";
-        g.font = `10px ${SANS}`;
-        g.fillText(pj.category.toUpperCase(), tx, y + ch * 0.17, tmax);
-        g.fillStyle = "#111827";
-        g.font = `700 ${Math.round(clamp(cw * 0.065, 11, 14))}px ${SANS}`;
-        g.fillText(pj.name, tx, y + ch * 0.3, tmax);
-
-        // front edge of the folder and its number
-        g.fillStyle = "#fb923c";
-        g.fillRect(x, y + ch * 0.46, cw, 5);
-        g.fillStyle = "#7c2d12";
-        g.font = `700 11px ${SANS}`;
-        g.fillText(String(i + 1).padStart(2, "0"), x + 11, y + ch - 14);
+        g.fillStyle = "#8a612c";
+        g.font = "600 10px " + SANS;
+        g.fillText(pj.category, x + cw * 0.09, y + ch * 0.17, cw * 0.74);
+        g.font = "800 " + Math.round(clamp(cw * 0.095, 13, 18)) + "px " + SANS;
+        g.fillText(pj.name, x + cw * 0.09, y + ch * 0.28, cw * 0.74);
+        g.font = "800 10px " + SANS;
+        g.fillText(String(i + 1).padStart(2, "0"), x + cw * 0.09, y + ch * 0.88);
       });
     };
 
@@ -753,7 +740,7 @@ export default function Projects() {
           const k = easeInOut(seg(p, 0.9 + j * 0.003, 0.955 + j * 0.003)); // fly into the grid
           const xr = R * a * Math.sin(thr);
           const zr = R * a * Math.cos(thr);
-          const scr = 0.5 + 0.5 * a;
+          const scr = (0.5 + 0.5 * a) * 0.65; // size while orbiting
           const wz = Math.cos(thr + (psi * Math.PI) / 180); // 1 = in front of the phone, -1 = behind
           const dim = (0.35 + (0.65 * (wz + 1)) / 2) * (1 - k) + k;
           cx = xr + (g.x - xr) * k;
@@ -1029,6 +1016,7 @@ export default function Projects() {
               <div ref={worldRef} className={styles.world}>
                 {/* Tablet: Pak and Go (flips into the phone) */}
                 <div ref={tabRef} className={`${styles.dev} ${styles.tablet}`} aria-hidden="true">
+                <Edges />
                   <div className={styles.face}>
                     <div ref={tabScreenRef} className={styles.screen}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1048,6 +1036,7 @@ export default function Projects() {
 
                 {/* Phone: The JC Studios (flips again, rotates in the centre of the ring) */}
                 <div ref={phoRef} className={`${styles.dev} ${styles.phone}`} aria-hidden="true">
+                <Edges />
                   <div className={styles.face}>
                     <div className={styles.notch} />
                     <div ref={phoScreenRef} className={styles.screen}>

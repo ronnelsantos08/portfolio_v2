@@ -305,3 +305,192 @@ padding: 0 6vw; opacity: 0; visibility: hidden; pointer-events: none; color: #11
   .win { max-height: calc(100svh - 170px); }
   .ta { min-height: 80px; }
 }
+
+/* ===== Paste at the END of Projects.module.css ===== */
+
+/* ---------- 3D device bodies ---------- */
+.tablet { --r: 30px; --d: 14px; }
+.phone  { --r: 46px; --d: 18px; }
+
+.edges, .edges i { position: absolute; inset: 0; border-radius: var(--r); }
+.edges { transform-style: preserve-3d; }
+/* 9 stacked slices make the metal side wall */
+.edges i {
+  transform: translateZ(calc((var(--i) - 4) * var(--d) / 9));
+  background: linear-gradient(135deg, #d9dce3 0%, #5d626d 14%, #9a9fa9 32%, #3b3f48 52%, #8d929d 76%, #e4e6eb 90%, #50545e 100%);
+}
+.edges i:nth-child(1), .edges i:nth-child(9) { filter: brightness(1.35); } /* polished chamfer */
+.edges i:nth-child(1) { box-shadow: 0 34px 60px rgba(0, 0, 0, 0.5), 0 0 44px rgba(251, 146, 60, 0.18); }
+.light .edges i:nth-child(1) { box-shadow: 0 34px 60px rgba(0, 0, 0, 0.26), 0 0 44px rgba(251, 146, 60, 0.22); }
+
+/* Side buttons with real thickness */
+.phone .edges i:nth-child(n + 4):nth-child(-n + 6)::before,
+.phone .edges i:nth-child(n + 4):nth-child(-n + 6)::after {
+  content: ""; position: absolute; width: 4px; background: linear-gradient(180deg, #e4e6eb, #6b707b 20%, #7d828d 80%, #cfd2d9);
+}
+.phone .edges i:nth-child(n + 4):nth-child(-n + 6)::before { left: -3px; top: 20%; height: 9%; border-radius: 3px 0 0 3px; box-shadow: 0 calc(var(--pw) * 0.24) 0 #7d828d; }
+.phone .edges i:nth-child(n + 4):nth-child(-n + 6)::after { right: -3px; top: 27%; height: 14%; border-radius: 0 3px 3px 0; }
+
+/* Front glass */
+.face, .light .face {
+  transform: translateZ(calc(var(--d) / 2));
+  background: #030406;
+  border: 2px solid #777c87;
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+.tablet .face { padding: 14px; }
+.tablet .face::before { /* front camera */
+  content: ""; position: absolute; top: 4px; left: 50%; width: 6px; height: 6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #4b6a9b, #070a12 70%);
+}
+.phone .face { padding: 8px; }
+.tablet .screen { border-radius: calc(var(--r) - 16px); }
+.phone .screen { border-radius: calc(var(--r) - 10px); }
+.glare {
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 38%, transparent 38.3%),
+    linear-gradient(300deg, rgba(255, 255, 255, 0.07), transparent 30%);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.35);
+}
+.notch { /* pill-shaped camera island */
+  top: 17px; width: 30%; height: 22px; background: #000; box-shadow: 0 0 0 1px #15171c;
+}
+.notch::after {
+  content: ""; position: absolute; right: 9px; top: 6px; width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3d5c8f, #05070d 70%);
+}
+
+/* Back panel */
+.back {
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+  background: linear-gradient(140deg, #4a4f5b, #20232b 40%, #15171d 70%, #343842);
+  border: 2px solid #8a8f9a;
+}
+.phone .back::before { /* triple camera */
+  content: ""; position: absolute; top: 16px; left: 16px; width: 42%; aspect-ratio: 1; border-radius: 24%;
+  background:
+    radial-gradient(circle at 30% 29%, #47699f 0 3%, #05070c 9% 13%, #777d89 14% 16%, transparent 17%),
+    radial-gradient(circle at 30% 71%, #47699f 0 3%, #05070c 9% 13%, #777d89 14% 16%, transparent 17%),
+    radial-gradient(circle at 71% 50%, #47699f 0 3%, #05070c 9% 13%, #777d89 14% 16%, transparent 17%),
+    linear-gradient(145deg, #3d414c, #1d2028);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.tablet .back::before {
+  content: ""; position: absolute; top: 20px; left: 20px; width: 34px; height: 34px; border-radius: 50%;
+  background: radial-gradient(circle, #47699f 0 8%, #05070c 30% 55%, #777d89 60%);
+}
+
+/* ---------- Realistic folders ---------- */
+.bk, .bk::before { background: linear-gradient(180deg, #ea8a3c, #c2641f); }
+.bk { border-radius: 0 6px 8px 8px; box-shadow: 0 2px 2px rgba(60, 25, 5, 0.3), 0 14px 22px -6px rgba(60, 25, 5, 0.35); }
+.pp {
+  border: 0; border-radius: 3px;
+  background: linear-gradient(180deg, #fff, #f7f4ee);
+  box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.14), 3px -3px 0 #f1ede5, 3px -4px 3px rgba(0, 0, 0, 0.14),
+    -2px -6px 0 #e6e1d6, -2px -7px 3px rgba(0, 0, 0, 0.14);
+}
+.ft {
+  border-radius: 5px 5px 8px 8px;
+  transform-origin: 50% 100%;
+  transform: perspective(500px) rotateX(-14deg); /* pocket leans toward you */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #ffae5c, #fb8a2e 45%, #e96c12);
+  box-shadow: inset 0 1px 0 #ffd9ac, inset 0 -2px 0 rgba(124, 45, 18, 0.35), 0 -5px 10px -3px rgba(60, 25, 5, 0.35);
+}
+.ft::before { /* pressed crease */
+  content: ""; position: absolute; left: 6px; right: 6px; top: 8px; height: 1px;
+  background: rgba(124, 45, 18, 0.28); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.lb { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35); }
+.ready .card:hover .ft, .ready .card:focus-visible .ft { transform: perspective(500px) rotateX(-26deg); }
+
+@media (max-width: 759px) {
+  .edges i:nth-child(1), .light .edges i:nth-child(1) { box-shadow: 0 14px 28px rgba(0, 0, 0, 0.3); }
+  .bk { box-shadow: none; }
+  .glare { display: block; }
+}
+
+/* ===== Paste at the END of Projects.module.css ===== */
+.fBack, .fPaper, .fFront, .fTab, .fText { position: absolute; }
+.fBack, .fFront { inset: 0; }
+.fBack i, .fFront i { position: absolute; inset: 0; }
+
+/* drop-shadow sits on the wrapper because clip-path would cut it off */
+.fBack { filter: drop-shadow(0 6px 8px rgba(80, 55, 20, 0.28)); }
+.fBack i {
+  background: #f6d7a4;
+  clip-path: polygon(0 0, 90% 0, 92.5% 3%, 97.5% 3.5%, 100% 6%, 100% 34%, 97.5% 37%, 93% 39.5%, 93% 100%, 0 100%);
+}
+.fPaper {
+  left: 5%; right: 8.5%; top: -3%; bottom: 1.5%;
+  background: linear-gradient(180deg, #fff, #f6f5f1);
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.22);
+  transform: rotate(0.6deg);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fFront { filter: drop-shadow(1.5px 0 2px rgba(80, 55, 20, 0.35)) drop-shadow(0 -1px 1px rgba(80, 55, 20, 0.16)); }
+.fFront i {
+  clip-path: polygon(0 0, 79% 0, 84% 1%, 87% 3%, 88% 6%, 88% 35%, 89% 38.5%, 93% 41%, 93% 94.5%, 89.5% 96.5%, 88% 100%, 0 100%);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"),
+    linear-gradient(165deg, #ffe9c4, #fee1b5 45%, #f8d7a5);
+}
+
+/* Raised lettering pressed into the card: light edge above, shade below */
+.fText, .fTab { color: #8a612c; text-shadow: -1px -1px 0 rgba(255, 255, 255, 0.85), 1px 1px 1px rgba(110, 70, 20, 0.45); }
+.fText {
+  left: 9%; right: 17%; top: 14%; bottom: 8%;
+  display: flex; flex-direction: column; gap: calc(var(--cw) * 0.035);
+}
+.fMeta { font-size: clamp(9px, calc(var(--cw) * 0.056), 11px); font-weight: 600; }
+.fName { margin: 0; font-size: clamp(13px, calc(var(--cw) * 0.095), 18px); font-weight: 800; line-height: 1.2; color: #704a18; overflow-wrap: anywhere; }
+.fStatus { margin-top: auto; font-size: clamp(10px, calc(var(--cw) * 0.062), 12px); font-weight: 700; }
+.fTab { right: 0.5%; top: 6%; width: 6.5%; height: 29%; display: grid; place-items: center; writing-mode: vertical-rl; font-size: 9px; font-weight: 800; }
+
+/* Hover or focus: the paper slides further out */
+.ready .card:hover .fPaper, .ready .card:focus-visible .fPaper { transform: translateY(-6%) rotate(1.6deg); }
+
+/* Far side of the card while it orbits */
+.cb { background-color: #f6d7a4; background-image: none; border: 0; }
+
+@media (max-width: 759px) { .fBack, .fFront { filter: drop-shadow(0 1px 1px rgba(80, 55, 20, 0.35)); } }
+@media (prefers-reduced-motion: reduce) { .fPaper { transition: none; } }
+
+/* Status badges on the folders */
+.card .fStatus {
+  align-self: flex-start;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(80, 55, 20, 0.35);
+}
+
+/* Visit live: green */
+a.card .fStatus {
+  background: #047857;
+  color: #fff;
+}
+a.card:hover .fStatus,
+a.card:focus-visible .fStatus {
+  background: #065f46;
+}
+
+/* Link coming soon: amber */
+div.card .fStatus {
+  background: #fbbf24;
+  color: #451a03;
+}
+
+/* Compact landscape folder */
+.fText { top: 11%; bottom: 7%; gap: 3px; }
+.fMeta { font-size: 9px; }
+.fName {
+  font-size: clamp(12px, calc(var(--cw) * 0.08), 14px);
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card .fStatus { padding: 0.15rem 0.45rem; font-size: 10px; }
