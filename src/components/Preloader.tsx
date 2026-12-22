@@ -245,8 +245,8 @@ export default function Preloader({
       <div className={`${styles.chrome} ${styles.fade}`} aria-hidden="true">
         <span className={`${styles.corner} ${styles.tl} font-russo`}>Ronnel · Portfolio</span>
         <span className={`${styles.corner} ${styles.br}`}>
-          <span className={styles.hintMouse}>Move your cursor to scatter the dots</span>
-          <span className={styles.hintTouch}>Touch to scatter the dots</span>
+          <span className={styles.hintMouse}>Take a breath, we'll be ready in a moment.</span>
+          <span className={styles.hintTouch}>Building</span>
         </span>
       </div>
 
