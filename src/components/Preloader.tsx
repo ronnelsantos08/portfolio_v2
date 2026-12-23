@@ -15,7 +15,42 @@ import styles from "./Preloader.module.css";
 
 registerPreloader(); // lets the Hero know it should wait for this loader
 
-const EDGES = ["#fb923c", "#a855f7", "#6366f1", "#fb923c", "#a855f7"];
+// Cloud positions: [left %, top %, drift x (vw), drift y (vh)]
+const CLOUDS = [
+  [10, 12, -50, -30], [40, 5, -10, -55], [70, 10, 25, -50], [95, 20, 55, -25],
+  [5, 50, -65, 0], [35, 45, -35, -15], [65, 55, 35, 15], [95, 55, 65, 0],
+  [12, 90, -50, 35], [42, 95, -10, 55], [70, 88, 20, 50], [92, 92, 55, 35],
+];
+
+/* One soft, ragged cloud puff, generated once */
+function makeCloud(): string {
+  const S = 256;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = S;
+  const g = cv.getContext("2d");
+  if (!g) return "";
+  const img = g.createImageData(S, S);
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const u = (x / S) * 2 - 1;
+      const v = (y / S) * 2 - 1;
+      const n =
+        Math.sin(u * 7 + Math.sin(v * 5) * 2) * 0.12 +
+        Math.sin(v * 11 - u * 4 + Math.sin(u * 9)) * 0.08 +
+        Math.sin((u + v) * 23 + Math.sin(v * 17)) * 0.03;
+      const d = Math.hypot(u, v);
+      const a = Math.min(1, Math.max(0, (1 - d + n) * 2)) * Math.min(1, Math.max(0, (1 - d) * 5));
+      const shade = Math.max(0, v); // slightly lilac underneath
+      const i = (y * S + x) * 4;
+      img.data[i] = 221 - 40 * shade;
+      img.data[i + 1] = 196 - 60 * shade;
+      img.data[i + 2] = 255 - 6 * shade;
+      img.data[i + 3] = 255 * a * a * (3 - 2 * a);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return cv.toDataURL("image/png");
+}
 const mb = (n: number) => (n / 1048576).toFixed(1);
 
 function describe(s: LoadingSnapshot): [string, string] {
@@ -52,6 +87,7 @@ export default function Preloader({
     const root = rootRef.current;
     const canvas = canvasRef.current;
     if (!root || !canvas) return;
+    root.style.setProperty("--cloud", `url(${makeCloud()})`);
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const html = document.documentElement;
@@ -162,7 +198,7 @@ export default function Preloader({
       root.style.setProperty("--p", "1");
       bust?.draw(1);
       setPhase("exit");
-      timers.push(window.setTimeout(openSite, reduce ? 0 : 450)); // hero animations start as the shutters lift
+      timers.push(window.setTimeout(openSite, reduce ? 0 : 800)); // hero animations start as the shutters lift
       timers.push(
         window.setTimeout(
           () => {
@@ -170,7 +206,7 @@ export default function Preloader({
             stop();
             setPhase("gone");
           },
-          reduce ? 350 : 1350
+          reduce ? 350 : 2000
         )
       );
     };
@@ -236,11 +272,15 @@ export default function Preloader({
       </noscript>
 
       {/* Five shutters, one per word of your headline. They lift to open the site. */}
-      <div className={styles.bars} aria-hidden="true">
-        {EDGES.map((edge, i) => (
-          <span key={i} className={styles.bar} style={{ "--i": i, "--edge": edge } as React.CSSProperties} />
-        ))}
-      </div>
+      <div className={styles.sky} aria-hidden="true" />
+<div className={styles.clouds} aria-hidden="true">
+  {CLOUDS.map(([x, y, dx, dy], i) => (
+    <span
+      key={i}
+      style={{ left: `${x}%`, top: `${y}%`, "--dx": `${dx}vw`, "--dy": `${dy}vh`, "--d": `${(i % 4) * 50}ms` } as React.CSSProperties}
+    />
+  ))}
+</div>
 
       <div className={`${styles.chrome} ${styles.fade}`} aria-hidden="true">
         <span className={`${styles.corner} ${styles.tl} font-russo`}>Ronnel · Portfolio</span>

@@ -11,20 +11,17 @@
   color: var(--ink);
 }
 
-/* ---------- Shutters (they also draw the background) ---------- */
-.bars { position: absolute; inset: 0; display: flex; pointer-events: none; }
-.bar {
-  --cells: 45; /* 9 dot-cells per shutter, so the dots line up across shutters */
-  flex: 1 1 0; position: relative; box-sizing: border-box;
-  background-color: var(--paper);
-  background-image: radial-gradient(circle at 50% 50%, rgba(234, 88, 12, 0.22) 1.2px, transparent 1.7px);
-  background-size: calc(100vw / var(--cells)) calc(100vw / var(--cells));
-  border-bottom: 10px solid var(--edge);
-  transition: transform 0.8s cubic-bezier(0.7, 0, 0.2, 1);
-  transition-delay: calc(var(--i) * 70ms + 240ms);
-  will-change: transform;
+/* ---------- Sky (background) and clouds ---------- */
+.sky {
+  position: absolute; inset: 0; background-color: var(--paper);
+  background-image: radial-gradient(rgba(234, 88, 12, 0.22) 1.2px, transparent 1.7px);
+  background-size: 22px 22px; transition: opacity 0.5s ease 0.6s;
 }
-@media (max-width: 640px) { .bar { --cells: 20; } }
+.clouds { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.clouds span {
+  position: absolute; width: 75vmax; height: 60vmax; margin: -30vmax 0 0 -37.5vmax;
+  background: var(--cloud) center / 100% 100%; opacity: 0;
+}
 
 /* ---------- Content ---------- */
 .fade { transition: opacity 0.3s ease, transform 0.45s ease; }
@@ -85,10 +82,16 @@
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- Exit: content drops away, shutters lift one after another ---------- */
+/* ---------- Exit: content drops away, clouds puff in and drift apart ---------- */
 .exit .fade { opacity: 0; transform: translateY(-28px) scale(0.97); }
-.exit .bar { transform: translateY(calc(-100% - 14px)); }
+.exit .sky { opacity: 0; }
+.exit .clouds span { animation: cloud 1.8s ease-in-out var(--d) both; }
 
+@keyframes cloud {
+  0% { opacity: 0; transform: scale(0.5); }
+  35% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.5); }
+}
 @keyframes blockIn { from { transform: translate(0, 0); opacity: 0; } to { transform: translate(14px, 14px); opacity: 1; } }
 @keyframes outlineIn { from { transform: translate(0, 0); opacity: 0; } to { transform: translate(-12px, -12px); opacity: 1; } }
 @keyframes frameIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
@@ -96,9 +99,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .block, .outline, .frame, .tag { animation: none; }
-  .bar { transition: none; }
+  .clouds { display: none; }
   .root { transition: opacity 0.3s ease; }
   .exit { opacity: 0; }
-  .exit .bar { transform: none; }
   .exit .fade { transform: none; }
 }
