@@ -10,7 +10,7 @@ import styles from "./Hero.module.css";
 // The 3D head only runs in the browser (it needs WebGL)
 const HeadModel = dynamic(() => import("./HeadModel"), { ssr: false });
 
-const headline = ["Let's", "build", "your", "business", "website,", "because", "why", "not?"];
+const headline = ["Let's", "build", "your", "business", "website", "today,", "because", "why", "not?"];
 
 export default function Hero() {
   const ready = useSiteReady(); // true once the preloader has opened
