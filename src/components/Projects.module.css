@@ -496,18 +496,25 @@ div.card .fStatus {
 .card .fStatus { padding: 0.15rem 0.45rem; font-size: 10px; }
 
 .design {
-  position: absolute; inset: 0; z-index: 1;
+  position: absolute; inset: 0; z-index: 2; transform: translateZ(0);
   display: flex; align-items: center; justify-content: center;
   pointer-events: none; visibility: hidden;
 }
-.design span {
-  display: block; overflow: hidden; /* the mask */
-  font-size: min(32vw, 70vh); line-height: 1.2; white-space: nowrap; color: #374151;
-}
-.design b { display: block; font-weight: 400; transform: translate3d(0, 100%, 0); }
-.design i { display: block; font-style: normal; }
+.design span { display: block; overflow: hidden; }
+.design b { display: block; transform: translate3d(0, 100%, 0); }
+.design svg { display: block; fill: #374151; }
+.wide { width: 90vw; height: 36vw; }
+.design .tall { display: none; }
 
 @media (max-width: 759px) {
-  .design span { font-size: min(28vh, 65vw); }
-  .design i { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .design .wide { display: none; }
+  .design .tall { display: block; width: 26vh; height: 65vh; }
+
+  /* Lighter ring on phones */
+  .fBack, .fFront { filter: none; }
+  .fFront i { background: #fee1b5; }
+  .fText, .fTab { text-shadow: none; }
+  .card .fStatus { box-shadow: none; }
+  .edges i:nth-child(even) { display: none; }
+  .edges i:nth-child(n), .light .edges i:nth-child(n) { filter: none; box-shadow: none; }
 }

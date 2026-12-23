@@ -984,7 +984,14 @@ useEffect(() => {
 
             <div ref={designRef} className={styles.design} aria-hidden="true">
   <span className={anton.className}>
-    <b><i>DESIGN</i></b>
+    <b>
+      <svg className={styles.wide} viewBox="0 0 300 120">
+        <text x="150" y="108" textAnchor="middle" fontSize="120" textLength="296" lengthAdjust="spacingAndGlyphs">DESIGN</text>
+      </svg>
+      <svg className={styles.tall} viewBox="0 0 120 300">
+        <text transform="translate(108 150) rotate(-90)" textAnchor="middle" fontSize="120" textLength="296" lengthAdjust="spacingAndGlyphs">DESIGN</text>
+      </svg>
+    </b>
   </span>
 </div>
 
