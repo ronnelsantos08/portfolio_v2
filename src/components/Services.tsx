@@ -293,6 +293,13 @@ export default function Services() {
       const dt = Math.min((now - lastT) / 1000, 0.05) || 0.016;
       lastT = now;
       const r = track.getBoundingClientRect();
+      // skip the work while the section is off screen, and reset the final fall
+      if (r.bottom <= 0 || r.top >= window.innerHeight) {
+        fallen = false;
+        fallTime = runIn = stride = moveW = 0;
+        lastX = null;
+        return;
+      }
       // the first 15 of 17 screens drive the old timeline; the rest is the final run
       const scroll = -r.top / Math.max(1, ((r.height - window.innerHeight) * 15) / 17);
       const p = clamp(scroll);
@@ -517,26 +524,14 @@ export default function Services() {
       });
     };
 
-    const io = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(raf);
-      if (!e.isIntersecting) {
-        fallen = false;
-        fallTime = runIn = stride = moveW = 0;
-        lastX = null;
-        return;
-      }
-      lastT = performance.now();
-      raf = requestAnimationFrame(frame);
-    });
-
     load().catch(() => !dead && setStatus("The character could not be loaded."));
     resize();
-    io.observe(track);
+    raf = requestAnimationFrame(frame);
     window.addEventListener("resize", resize);
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
-      io.disconnect();
+      
       window.removeEventListener("resize", resize);
       renderer.dispose();
     };

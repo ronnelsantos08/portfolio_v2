@@ -2,7 +2,6 @@
 import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import Preloader from "@/components/Preloader";
-import ScrollReveal from "@/components/ScrollReveal";
 import Skills from "@/components/Skills";
 import Services from "@/components/Services";
 import Experience from "@/components/Experience";
@@ -25,7 +24,6 @@ export default function Home() {
       {/* Covers the page until fonts, images, sections and the 3D head are ready */}
       <Preloader />
 
-      <ScrollReveal />
 
       <main className="relative z-10 flex flex-col items-center justify-start min-h-screen">
         <Hero />
