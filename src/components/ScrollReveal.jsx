@@ -4,8 +4,10 @@
 import { useEffect, useRef } from "react";
 
 // Tuning knobs
+const START_ID = "experience"; // the reveal starts at the element with this id
+const START_AT = 0.5;          // 0.5 = when its top reaches mid-screen (1 = as it enters, 0 = at the top)
 const SCREENS_TO_COVER = 2;   // scroll distance (in screen heights) for the circle to fill the page
-const MAX_PAGE_SHARE = 0.5;   // never more than this share of the whole page (short pages)
+const MAX_PAGE_SHARE = 0.5;   // never more than this share of the page left after the start
 const TEXT_FLIP_AT = 0.6;     // progress at which text turns white (desktop)
 const MOBILE_FLIP_AT = 0.7;   // phones: the black fades in instead of a circle, so flip a little later
 const WAVE_SPEED = 0.0015;    // wave travel per scrolled pixel (lower = slower)
@@ -141,11 +143,16 @@ export default function ScrollReveal() {
     const readScroll = (covered) => {
       const viewH = window.innerHeight;
       const max = root.scrollHeight - viewH;
+      const section = document.getElementById(START_ID);
+      // Measured on each scroll, so it stays right if content above changes height
+      const start = section
+        ? section.getBoundingClientRect().top + window.scrollY - viewH * START_AT
+        : 0;
       const distance = Math.max(
         1,
-        Math.min(viewH * SCREENS_TO_COVER, max * MAX_PAGE_SHARE)
+        Math.min(viewH * SCREENS_TO_COVER, (max - start) * MAX_PAGE_SHARE)
       );
-      const raw = max > 0 ? Math.min(window.scrollY / distance, 1) : 0;
+      const raw = max > 0 ? Math.max(0, Math.min((window.scrollY - start) / distance, 1)) : 0;
       progress = 1 - Math.pow(1 - raw, 2); // ease-out
 
       if (lite) {

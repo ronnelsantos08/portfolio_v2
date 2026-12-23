@@ -195,7 +195,7 @@ export default function ExperienceSection() {
           <div className="exp-rail absolute left-2 top-0 bottom-0 w-0.5 bg-gray-200">
             <div
               ref={fillRef}
-              className="w-full bg-gradient-to-b from-orange-400 to-purple-500"
+              className="w-full bg-linear-to-b from-orange-400 to-purple-500"
               style={{ height: 0 }}
             />
           </div>
@@ -218,7 +218,7 @@ export default function ExperienceSection() {
                   {/* Dot */}
                   <span
                     aria-hidden="true"
-                    className={`exp-dot absolute left-0 top-5 h-[18px] w-[18px] border-[3px] transition-all duration-300 ${
+                    className={`exp-dot absolute left-0 top-5 h-4.5 w-4.5 border-[3px] transition-all duration-300 ${
                       active
                         ? "exp-dot-active border-orange-400 bg-orange-400 scale-110 shadow-[0_0_0_6px_rgba(251,146,60,0.25)]"
                         : "border-gray-300 bg-gray-50"
