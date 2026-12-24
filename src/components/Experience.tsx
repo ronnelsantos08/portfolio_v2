@@ -1,13 +1,10 @@
-// components/Experience.tsx
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
-
-type Category = "edu" | "work" | "freelance";
+import styles from "./Experience.module.css";
 
 interface ExperienceItem {
-  category: Category;
+  ask: string; // the incoming message that leads into this entry
   role: string;
   company: string;
   date: string;
@@ -15,47 +12,48 @@ interface ExperienceItem {
   tags: string[];
 }
 
+// one scroll step per entry, in this order
 const experiences: ExperienceItem[] = [
   {
-    category: "edu",
     role: "Bachelor’s Degree in Information Technology",
     company: "Cavite State University",
+    ask: "Hi Ronnel, where did you study?",
     date: "2018 – 2023",
     description:
       "Specialized in software development, databases, and system analysis. Graduated with strong technical foundations.",
     tags: ["Software development", "Databases", "System analysis"],
   },
   {
-    category: "work",
     role: "Technical Analyst",
     company: "Yngen Datacomm Corp.",
+    ask: "What was your first role after graduating?",
     date: "Jan 2024 – Jan 2025",
     description:
       "Supporting system integration and troubleshooting by analyzing technical documentation and coordinating with developers and stakeholders.",
     tags: ["System integration", "Troubleshooting", "Documentation"],
   },
   {
-    category: "work",
     role: "Computer Science Instructor",
     company: "AISAT College",
+    ask: "I heard you teach too?",
     date: "Oct 2026 – Dec 2026",
     description:
       "Teaching computer science concepts and programming fundamentals, developing instructional materials, preparing assessments, and guiding students through hands-on coding activities and practical exercises. Evaluating student performance and fostering problem-solving, logical thinking, and technical skills.",
     tags: ["Programming fundamentals", "Assessments", "Mentoring"],
   },
   {
-    category: "freelance",
     role: "Freelance Web Developer",
     company: "Upwork",
+    ask: "Do you do freelance work?",
     date: "2017 – Present",
     description:
       "Develop responsive, dynamic, and optimized web applications for startups and small businesses. Optimized website performance for mobile devices, resulting in improved loading times. Collaborated with senior developers on various web projects, learning best practices in front-end development.",
     tags: ["Responsive design", "Performance", "Front-end"],
   },
   {
-    category: "freelance",
     role: "Freelance IT Consultant",
     company: "Self-Employed",
+    ask: "Any consulting experience?",
     date: "2018 – 2019",
     description:
       "Advised small businesses on IT strategies, infrastructure, and cybersecurity best practices. Managed client relationships and project timelines independently. Gained initial exposure to full-stack development and client requirements gathering.",
@@ -63,226 +61,168 @@ const experiences: ExperienceItem[] = [
   },
 ];
 
-const filters: { key: "all" | Category; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "work", label: "Work" },
-  { key: "edu", label: "Education" },
-  { key: "freelance", label: "Freelance" },
-];
-
 export default function ExperienceSection() {
-  const [filter, setFilter] = useState<"all" | Category>("all");
-  const [openIds, setOpenIds] = useState<Set<number>>(new Set());
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [step, setStep] = useState(1); // messages the scroll position asks for
+  const [arrived, setArrived] = useState(false); // he has walked in
+  const [answered, setAnswered] = useState(0); // replies done "typing"
 
-  const timelineRef = useRef<HTMLDivElement>(null);
-  const fillRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const [count, setCount] = useState(0); // message on screen, follows step one by one
 
-  const visible = experiences
-    .map((item, index) => ({ item, index }))
-    .filter(({ item }) => filter === "all" || item.category === filter);
-
-  // Timeline progress line + active dot (closest card to screen center)
+  // Scroll position -> number of messages (the character ignores scroll)
   useEffect(() => {
-    let ticking = false;
-
+    let raf = 0;
     const update = () => {
-      ticking = false;
-      const tl = timelineRef.current;
-      if (!tl) return;
-      const vh = window.innerHeight;
-
-      const r = tl.getBoundingClientRect();
-      const p = Math.max(0, Math.min(1, (vh * 0.5 - r.top) / r.height));
-      if (fillRef.current) fillRef.current.style.height = `${p * 100}%`;
-
-      let best = -1;
-      let bestDist = vh * 0.5;
-      itemRefs.current.forEach((el, i) => {
-        if (!el) return;
-        const b = el.getBoundingClientRect();
-        const d = Math.abs(b.top + b.height / 2 - vh / 2);
-        if (d < bestDist) {
-          bestDist = d;
-          best = i;
-        }
-      });
-      setActiveIndex(best);
+      raf = 0;
+      const el = sectionRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - window.innerHeight)));
+      setStep(Math.min(experiences.length, 1 + Math.floor(p * experiences.length)));
     };
-
     const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
+      if (!raf) raf = requestAnimationFrame(update);
     };
-
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [filter]);
+  }, []);
 
-  // Slide cards in as they enter the screen
+  // Move one message at a time, so a fast scroll can't skip any
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setRevealed(new Set(experiences.map((_, i) => i)));
+    if (!arrived || count === step || answered !== count) return;
+    const forward = step > count;
+    const wait = count === 0 ? 0 : forward ? 1200 : 250; // ms to read before moving on
+    const t = window.setTimeout(() => setCount(count + (forward ? 1 : -1)), wait);
+    return () => clearTimeout(t);
+  }, [arrived, step, count, answered]);
+
+  // Short "typing…" pause before each new reply
+  useEffect(() => {
+    if (count <= answered) {
+      if (count < answered) setAnswered(count);
       return;
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          const idx = Number((en.target as HTMLElement).dataset.index);
-          setRevealed((prev) => new Set(prev).add(idx));
-          io.unobserve(en.target);
+    const t = window.setTimeout(() => setAnswered(count), 700);
+    return () => clearTimeout(t);
+  }, [count, answered]);
+
+  // 3D scene: loaded when the section is near, drawn only while on screen
+  useEffect(() => {
+    const stage = stageRef.current;
+    const canvas = canvasRef.current;
+    if (!stage || !canvas) return;
+    let scene: ReturnType<typeof import("./experienceScene").createExperienceScene> | null = null;
+    let dead = false;
+    let loading = false;
+    let onScreen = false;
+    let seen = false;
+
+    const sync = () => {
+      scene?.setRunning(onScreen);
+      if (seen) scene?.start();
+    };
+    const resize = () => scene?.resize(stage.clientWidth, stage.clientHeight);
+
+    const load = async () => {
+      if (loading) return;
+      loading = true;
+      try {
+        const { createExperienceScene } = await import("./experienceScene");
+        if (dead) return;
+        scene = createExperienceScene(canvas, {
+          reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          onArrive: () => setArrived(true),
         });
+        resize();
+        sync();
+      } catch (error) {
+        console.error("Experience scene:", error); // e.g. no WebGL
+        setArrived(true);
+      }
+    };
+
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && load(), { rootMargin: "100% 0px" });
+    const visible = new IntersectionObserver(
+      ([e]) => {
+        onScreen = e.isIntersecting;
+        if (e.intersectionRatio >= 0.6) seen = true; // start the walk-in
+        sync();
       },
-      { threshold: 0.15 }
+      { threshold: [0, 0.6] }
     );
-    itemRefs.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
-  }, [filter]);
-
-  const toggle = (i: number) =>
-    setOpenIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(i)) next.delete(i);
-      else next.add(i);
-      return next;
-    });
-
-  const changeFilter = (key: "all" | Category) => {
-    setFilter(key);
-    setRevealed(new Set()); // replay the slide-in for the new list
-  };
+    near.observe(stage);
+    visible.observe(stage);
+    window.addEventListener("resize", resize);
+    return () => {
+      dead = true;
+      near.disconnect();
+      visible.disconnect();
+      window.removeEventListener("resize", resize);
+      scene?.dispose();
+    };
+  }, []);
 
   return (
-    <section id="experience" className="py-20 z-10 w-full">
-      <div className="max-w-3xl mx-auto px-6 lg:px-12">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2 font-russo">
-          Experience
-        </h2>
-        <p className="text-gray-600 mb-6">
-          Filter by type, scroll to fill the timeline, and click a card to expand it.
-        </p>
+    <section
+      id="experience"
+      ref={sectionRef}
+      className={styles.section}
+      style={{ height: `${100 + experiences.length * 100}vh` }}
+    >
+      <div ref={stageRef} className={styles.stage}>
+        <div className={styles.cone} aria-hidden="true" />
+        <div className={styles.pool} aria-hidden="true" />
 
-        {/* Filter chips */}
-        <div className="flex flex-wrap gap-2 mb-10" role="group" aria-label="Filter experience">
-          {filters.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              aria-pressed={filter === f.key}
-              onClick={() => changeFilter(f.key)}
-              className={`exp-chip border-2 border-gray-900 px-4 py-1.5 text-sm font-semibold transition hover:-translate-y-0.5 hover:-rotate-2 ${
-                filter === f.key ? "bg-gray-900 text-white" : "text-gray-900"
-              }`}
-            >
-              {f.label}
-            </button>
+        <h2 className={`${styles.title} font-russo`}>Experience</h2>
+
+        {/* Chat bubbles above his head: current question and reply only */}
+        <div className={styles.chat} aria-hidden="true">
+          {count > 0 && (
+            <div key={count} className={styles.turn}>
+              <p className={styles.ask}>{experiences[count - 1].ask}</p>
+              {answered >= count ? (
+                <article className={styles.reply}>
+                  <h3>{experiences[count - 1].role}</h3>
+                  <p className={styles.where}>
+                    {experiences[count - 1].company}, {experiences[count - 1].date}
+                  </p>
+                  <p>{experiences[count - 1].description}</p>
+                  <p className={styles.tags}>{experiences[count - 1].tags.join(", ")}</p>
+                </article>
+              ) : (
+                <div className={styles.typing}>
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        {count > 0 && (
+          <p className={styles.hint} aria-hidden="true">
+            {count < experiences.length ? "Scroll for the next message" : "That’s my story so far"} ({count}/{experiences.length})
+          </p>
+        )}
+
+        <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
+
+        {/* Same content for screen readers, not tied to scrolling */}
+        <ul className={styles.srOnly}>
+          {experiences.map((item) => (
+            <li key={item.company}>
+              {item.role}, {item.company}, {item.date}. {item.description}
+            </li>
           ))}
-        </div>
-
-        {/* Timeline */}
-        <div ref={timelineRef} className="relative">
-          <div className="exp-rail absolute left-2 top-0 bottom-0 w-0.5 bg-gray-200">
-            <div
-              ref={fillRef}
-              className="w-full bg-linear-to-b from-orange-400 to-purple-500"
-              style={{ height: 0 }}
-            />
-          </div>
-
-          <ol className="grid gap-6">
-            {visible.map(({ item, index }) => {
-              const open = openIds.has(index);
-              const active = activeIndex === index;
-              return (
-                <li
-                  key={index}
-                  ref={(el) => {
-                    itemRefs.current[index] = el;
-                  }}
-                  data-index={index}
-                  className={`relative pl-11 transition-all duration-700 ease-out ${
-                    revealed.has(index) ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                  }`}
-                >
-                  {/* Dot */}
-                  <span
-                    aria-hidden="true"
-                    className={`exp-dot absolute left-0 top-5 h-4.5 w-4.5 border-[3px] transition-all duration-300 ${
-                      active
-                        ? "exp-dot-active border-orange-400 bg-orange-400 scale-110 shadow-[0_0_0_6px_rgba(251,146,60,0.25)]"
-                        : "border-gray-300 bg-gray-50"
-                    }`}
-                  />
-
-                  {/* Card */}
-                  <div
-                    className={`exp-card border bg-white shadow-md transition-all duration-300 ${
-                      active ? "exp-card-active border-orange-400 shadow-lg" : "border-gray-200"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      aria-controls={`exp-more-${index}`}
-                      onClick={() => toggle(index)}
-                      className="flex w-full items-start justify-between gap-4 p-5 pb-2 text-left focus-visible:outline-2 focus-visible:outline-indigo-500"
-                    >
-                      <span>
-                        <span className="block font-mono text-lg font-semibold text-gray-900">
-                          {item.role}
-                        </span>
-                        <span className="mt-1 block text-sm text-gray-600">
-                          {item.company} · {item.date}
-                        </span>
-                      </span>
-                      <ChevronDown
-                        aria-hidden="true"
-                        className={`mt-1 h-5 w-5 shrink-0 text-orange-600 transition-transform duration-300 ${
-                          open ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-
-                    <p className={`px-5 pb-4 text-base text-gray-600 ${open ? "" : "line-clamp-2"}`}>
-                      {item.description}
-                    </p>
-
-                    <div
-                      id={`exp-more-${index}`}
-                      className={`grid transition-[grid-template-rows] duration-300 ${
-                        open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="flex flex-wrap gap-2 px-5 pb-5">
-                          {item.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="exp-tag border border-orange-300/60 bg-orange-400/15 px-3 py-1 text-xs font-semibold text-orange-700"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+        </ul>
       </div>
     </section>
   );

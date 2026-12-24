@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
-import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { finishTask, getSnapshot, openSite, registerPreloader, setModelBytes, setTask } from "./loadingStore";
 import styles from "./Preloader.module.css";
 
 registerPreloader(); // lets the Hero know it should wait for this loader
 
 const DIR = "/models/services/";
-const HEIGHT = 1.7; // character height in scene units
 
 // [symbol, x from head (px), size (rem), delay (s), colour]
 const NOTES: [string, number, number, number, string][] = [
@@ -93,84 +90,46 @@ export default function Preloader({ model = "/models/ronnel-web.glb", images = [
         }
       })();
 
-    // ---- Scene ----
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(25, 1, 0.1, 100);
-    const ambient = new THREE.HemisphereLight(0x8877cc, 0x110a1a, 0.6);
-    const lamp = new THREE.DirectionalLight(0xffe6c8, 3); // from above, slightly right
-    lamp.position.set(1, 3, 1.5);
-    const rim = new THREE.DirectionalLight(0x7c3aed, 1.5);
-    rim.position.set(-2, 1.5, -2);
-    const fill = new THREE.DirectionalLight(0xffffff, 1);
-    fill.position.set(0, 1, 3);
-    scene.add(ambient, lamp, rim, fill);
+    // ---- Scene (drawn in a background thread) ----
+    let readyAt = 0;
+    let worker: Worker | null = null;
+    const view = canvas.cloneNode() as HTMLCanvasElement;
+    if ("transferControlToOffscreen" in view) {
+      canvas.style.display = "none";
+      canvas.after(view);
+      view.style.display = "";
+      worker = new Worker(new URL("./preloaderScene.worker.ts", import.meta.url));
+      worker.onmessage = (e) => {
+        readyAt = performance.now();
+        if (e.data === "ready") root.dataset.ready = "1";
+      };
+      worker.onerror = () => (readyAt = 1);
+      const offscreen = view.transferControlToOffscreen();
+      worker.postMessage(
+        { canvas: offscreen, width: root.clientWidth, height: root.clientHeight, ratio: Math.min(window.devicePixelRatio, 1.5) },
+        [offscreen]
+      );
+    } else readyAt = 1; // very old browsers: lamp only
 
     const resize = () => {
       const w = root.clientWidth;
       const h = root.clientHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      const visible = Math.max(HEIGHT / 0.38, 1.9 / camera.aspect);
-      const look = 0.22 * visible; // feet at 72% of the screen
-      camera.position.set(0, look, visible / 2 / Math.tan(THREE.MathUtils.degToRad(12.5)));
-      camera.lookAt(0, look, 0);
-
-      // Place the lamp just above and right of his head, aimed at him
+      worker?.postMessage({ width: w, height: h });
+      const visible = Math.max(1.7 / 0.38, 1.9 / (w / h));
       const floor = h * 0.72;
-      const headTop = floor - (HEIGHT / visible) * h;
+      const headTop = floor - (1.7 / visible) * h;
       const off = Math.min(w * 0.18, h * 0.13);
       const ly = Math.max(70, headTop - h * 0.05);
       const set = (name: string, value: string) => root.style.setProperty(name, value);
-      set("--lx", `${w / 2 + off}px`);
-      set("--ly", `${ly}px`);
-      set("--len", `${floor - ly}px`);
-      set("--floor", `${floor}px`);
-      set("--head", `${headTop + 30}px`);
-      set("--tilt", `${Math.atan2(off, floor - ly)}rad`);
+      set("--lx", w / 2 + off + "px");
+      set("--ly", ly + "px");
+      set("--len", floor - ly + "px");
+      set("--floor", floor + "px");
+      set("--head", headTop + 30 + "px");
+      set("--tilt", Math.atan2(off, floor - ly) + "rad");
     };
     resize();
     window.addEventListener("resize", resize);
-
-    let mixer: THREE.AnimationMixer | null = null;
-    let readyAt = 0;
-    (async () => {
-      const textures = new THREE.TextureLoader();
-      const P = "/models/preloader/preloader_";
-      const [fbx, map, normalMap, uv] = await Promise.all([
-        new FBXLoader().loadAsync(DIR + "listening_music.fbx"),
-        textures.loadAsync(P + "color.jpg"),
-        textures.loadAsync(P + "normal.jpg"),
-        fetch(P + "uv.bin").then((r) => {
-          if (!r.ok) throw new Error("uv file missing");
-          return r.arrayBuffer();
-        }),
-      ]);
-      if (dead) return;
-      map.colorSpace = THREE.SRGBColorSpace;
-      map.flipY = normalMap.flipY = false;
-      const skin = new THREE.MeshStandardMaterial({ map, normalMap, normalScale: new THREE.Vector2(1, -1), roughness: 0.85 });
-      fbx.traverse((o) => {
-        const mesh = o as THREE.Mesh;
-        if (mesh.isMesh) {
-          // the colour mapping that belongs to these textures
-          mesh.geometry.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(uv), 2));
-          mesh.material = skin;
-          mesh.frustumCulled = false;
-        }
-      });
-      const box = new THREE.Box3().setFromObject(fbx);
-      const scale = HEIGHT / (box.max.y - box.min.y);
-      fbx.scale.multiplyScalar(scale);
-      fbx.position.y = -box.min.y * scale;
-      scene.add(fbx);
-      mixer = new THREE.AnimationMixer(fbx);
-      mixer.clipAction(fbx.animations[0]).play();
-      readyAt = performance.now();
-      root.dataset.ready = "1";
-    })().catch(() => (readyAt = 1)); // never block the site if the character fails
 
     // ---- Loop ----
     const t0 = performance.now();
@@ -203,10 +162,7 @@ export default function Preloader({ model = "/models/ronnel-web.glb", images = [
         stepAt = now + 90 + Math.random() * 90;
         root.style.setProperty("--lit", String(lit));
       }
-      lamp.intensity = 3 * lit;
-      ambient.intensity = 0.25 + 0.35 * lit;
-      mixer?.update(dt / 1000);
-      renderer.render(scene, camera);
+      worker?.postMessage({ lit });
       if (exiting) return;
 
       const snap = getSnapshot();
@@ -216,7 +172,7 @@ export default function Preloader({ model = "/models/ronnel-web.glb", images = [
       root.style.setProperty("--p", shown.toFixed(3));
 
       // wait for loading, and give him a moment on screen
-      if ((snap.value >= 0.999 && shown >= 0.995 && readyAt && now - readyAt > 1800) || elapsed > maxMs) {
+      if ((snap.value >= 0.999 && shown >= 0.995 && readyAt && now - readyAt > 4500) || elapsed > maxMs) {
         exiting = true;
         if (numRef.current) numRef.current.textContent = "100";
         root.style.setProperty("--p", "1");
@@ -225,7 +181,8 @@ export default function Preloader({ model = "/models/ronnel-web.glb", images = [
         timers.push(window.setTimeout(() => {
           cancelAnimationFrame(raf);
           release();
-          renderer.dispose();
+          worker?.terminate();
+          view.remove();
           setPhase("gone");
         }, 1300));
       }
@@ -239,7 +196,8 @@ export default function Preloader({ model = "/models/ronnel-web.glb", images = [
       cancelAnimationFrame(raf);
       window.removeEventListener("load", onLoad);
       window.removeEventListener("resize", resize);
-      renderer.dispose();
+      worker?.terminate();
+          view.remove();
       release();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

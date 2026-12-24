@@ -1,0 +1,61 @@
+.section { position: relative; width: 100%; z-index: 10; background: #05050a; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; color: #f4f1fa;
+  background: radial-gradient(circle at 50% 55%, #17132a, #05050a 70%); }
+
+/* spotlight from above, centre */
+.cone { position: absolute; left: 50%; top: -4%; width: 130svh; height: 96%; transform: translateX(-50%); filter: blur(10px);
+  background: conic-gradient(at 50% 0, transparent 150deg, rgba(255, 196, 120, 0.05) 158deg, rgba(255, 215, 160, 0.2) 180deg, rgba(255, 196, 120, 0.05) 202deg, transparent 210deg);
+  -webkit-mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, 0.35)); mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, 0.35)); }
+.pool { position: absolute; left: 50%; top: 93%; width: 40svh; height: 7svh; transform: translate(-50%, -50%); border-radius: 50%; filter: blur(8px);
+  background: radial-gradient(closest-side, rgba(255, 200, 125, 0.4), rgba(255, 180, 100, 0.14) 55%, transparent); }
+
+.title { position: absolute; left: clamp(20px, 6vw, 96px); top: clamp(72px, 12svh, 130px); margin: 0; font-size: clamp(1.5rem, 3.5vw, 2.5rem); }
+
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+
+/* chat bubbles above his head */
+.chat { position: absolute; z-index: 3; left: 16px; right: 16px; max-width: 700px; margin: 0 auto; top: 14svh; bottom: 45svh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+.turn { display: flex; flex-direction: column; gap: 0.7rem; }
+.ask, .reply, .typing { margin: 0; border-radius: 24px; animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.ask { align-self: flex-start; max-width: 80%; padding: 0.7rem 1.1rem; background: #e9e9eb; color: #000; font-size: 1.1rem; border-bottom-left-radius: 6px; }
+.reply, .typing { position: relative; align-self: center; background: #c2500c; color: #fff; }
+.reply { width: 100%; padding: 1.1rem 1.4rem; font-size: 1.05rem; line-height: 1.45; }
+.typing { display: flex; gap: 7px; padding: 1.1rem 1.3rem; }
+/* tail pointing down to his head */
+.reply::after, .typing::after { content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 12px solid transparent; border-top: 16px solid #c2500c; border-bottom: 0; }
+.reply h3 { margin: 0; font-size: 1.35rem; font-weight: 600; line-height: 1.25; }
+.reply p { margin: 0.5rem 0 0; }
+.reply .where { margin-top: 0.2rem; font-size: 0.9rem; opacity: 0.85; }
+.reply .tags { font-size: 0.9rem; opacity: 0.85; }
+.typing i { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: blink 0.9s infinite; }
+.typing i:nth-child(2) { animation-delay: 0.15s; }
+.typing i:nth-child(3) { animation-delay: 0.3s; }
+.hint { position: absolute; z-index: 3; right: 16px; bottom: 12px; margin: 0; color: #8e89a3; font-size: 0.8rem; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(0.9); } }
+@keyframes blink { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+@media (max-width: 899px) {
+  .title { top: 72px; left: 20px; }
+  .pool { top: 95%; }
+  .chat { left: 12px; right: 12px; top: 116px; bottom: 35svh; }
+  .ask { font-size: 0.9rem; }
+  .reply { padding: 0.8rem 0.9rem; font-size: 0.85rem; line-height: 1.35; }
+  .reply h3 { font-size: 1.05rem; }
+  .reply .where, .reply .tags { font-size: 0.75rem; }
+  .hint { right: 0; left: 0; bottom: 4px; text-align: center; font-size: 0.7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask, .reply, .typing, .typing i { animation: none; }
+}
+
+/* short screens: drop the tags so the longest reply still fits */
+@media (max-height: 720px) {
+  .reply .tags { display: none; }
+  .reply { font-size: 0.85rem; }
+}
