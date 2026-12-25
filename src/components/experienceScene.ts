@@ -62,7 +62,6 @@ export function createExperienceScene(canvas: HTMLCanvasElement, { reduceMotion,
   let state: "waiting" | "walking" | "idle" = "waiting";
   let wantsStart = false;
   let walked = 0; // smoothed 0..1 from the scroll
-  let heading = 1; // 1 = walking right, -1 = walking left
   let held = 0;
   let holdFor = 8;
   let raf = 0;
@@ -148,11 +147,10 @@ export function createExperienceScene(canvas: HTMLCanvasElement, { reduceMotion,
       if (state === "walking") {
         const startX = -(halfWidth + 0.6);
         const x = startX * (1 - Math.min(1, walked / 0.99));
-        const moved = x - actor.position.x;
         actor.position.x = x;
         current!.time = ((x - startX) / walkSpeed) % current!.getClip().duration; // feet match the ground
-        if (Math.abs(moved) > 0.001) heading = moved > 0 ? 1 : -1;
-        actor.rotation.y += ((heading * Math.PI) / 2 - actor.rotation.y) * Math.min(1, dt * 8);
+        // always face right: scrolling up plays the steps in reverse
+        actor.rotation.y += (Math.PI / 2 - actor.rotation.y) * Math.min(1, dt * 8);
         if (walked >= 0.99) arrive();
       } else if (state === "idle") {
         actor.rotation.y += (0 - actor.rotation.y) * Math.min(1, dt * 6); // turn to the viewer

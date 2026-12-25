@@ -1,0 +1,32 @@
+.title { position: absolute; left: 0; right: 0; bottom: 20svh; margin: 0; display: flex; justify-content: center; gap: 0.15vw;
+  font-size: 15vw; font-weight: 400; line-height: 1; pointer-events: none; user-select: none;
+  transform: scaleY(1.7); transform-origin: bottom;
+  filter: brightness(calc(0.35 + 0.65 * var(--lit, 1))) blur(0.6px); /* slight blur reads as distance */ }
+
+/* each letter is a slab of the wall, lit most under the lamp */
+.title span {
+  --l: clamp(0, calc((var(--p, 0) - var(--i) * 0.06) * 3), 1);
+  --far: max(calc(var(--i) - 4.5), calc(4.5 - var(--i)));
+  display: block; clip-path: inset(-10% -5% 0 -5%);
+  filter: brightness(calc(1.1 - var(--far) * 0.14)) drop-shadow(1px 1px 0 #100d14);
+}
+
+.title b { display: block; font-weight: 400; opacity: var(--l);
+  transform: translateY(calc((1 - var(--l)) * (1 - var(--l)) * 100%));
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E"),
+    linear-gradient(#5d5254 8%, #423a45 38%, #2a2534 70%, #171421 96%); /* muted, hazy colours */ }
+
+/* far edge of the floor, where the wall stands */
+.title::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 0.16em; opacity: var(--p, 0);
+  background: linear-gradient(rgba(0, 0, 0, 0.75), transparent); }
+.title::before { content: ""; position: absolute; left: 8%; right: 8%; top: 100%; height: 1px; opacity: var(--p, 0);
+  background: linear-gradient(90deg, transparent, rgba(255, 205, 140, 0.35), transparent); }
+
+@media (max-width: 899px) {
+  .title { font-size: 19vw; transform: scaleY(2.2); bottom: 14svh; gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .title b { transform: none; opacity: 1; }
+}

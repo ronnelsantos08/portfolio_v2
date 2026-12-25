@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./Experience.module.css";
 import StreetLamp from "./StreetLamp";
+import BigTitle from "./BigTitle";
 
 interface ExperienceItem {
   ask: string; // the incoming message that leads into this entry
@@ -189,7 +190,7 @@ export default function ExperienceSection() {
       <div ref={stageRef} className={styles.stage}>
         <StreetLamp />
 
-        <h2 className={`${styles.title} font-russo`}>Experience</h2>
+        <BigTitle />
 
         {/* Chat history: every message stays, older ones are compact */}
         <div className={styles.history} aria-hidden="true">
