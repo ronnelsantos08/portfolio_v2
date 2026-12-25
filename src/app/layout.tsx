@@ -4,9 +4,15 @@ import Navbar from "@/components/Navbar";
 import "./globals.css";
 import SpotlightGrid from "@/components/SpotLightGrid";
 import Script from "next/script";
-import { Alumni_Sans_Pinstripe, Russo_One } from "next/font/google";
+import { Alumni_Sans_Pinstripe, Russo_One, Geist } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
+
+
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+});
 
 const alumni = Alumni_Sans_Pinstripe({
   weight: "400",
@@ -161,7 +167,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${alumni.variable} ${russo.variable}`}
+      className={`${geist.variable} ${alumni.variable} ${russo.variable}`}
     >
       <body className="relative bg-gray-50 interactive-bg overflow-y-auto">
 

@@ -524,7 +524,11 @@ useEffect(() => {
         } else {
           g.font = fontOf(cs);
           g.fillStyle = cs.color;
-          g.fillText(label, x, y + h / 2, w + 2);
+          // measure where the letters actually render, not the whole box
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const tr = range.getBoundingClientRect();
+          g.fillText(label, tr.left - sr.left, y + h / 2, tr.width + 2);
         }
       });
     };
@@ -1110,11 +1114,11 @@ useEffect(() => {
                       <mark className={styles.mark} data-pt="badge">project</mark>
                     </span>
                   </h2>
-                  <p className={styles.cp}>
-                    <span className={styles.cl} data-pt="text">Tell me what you&apos;re building and I&apos;ll</span>
-                    <span className={styles.cl} data-pt="text">get back to you with ideas,</span>
-                    <span className={styles.cl} data-pt="text">a timeline and a quote.</span>
-                  </p>
+                  <p className="max-w-3xl text-left font-sans text-lg leading-relaxed text-gray-600 sm:text-2xl max-[760px]:hidden">
+                  <span className={styles.cl} data-pt="text">Tell me what you&apos;re building and I&apos;ll</span>
+                  <span className={styles.cl} data-pt="text">get back to you with ideas,</span>
+                  <span className={styles.cl} data-pt="text">a timeline and a quote.</span>
+                </p>
                 </div>
 
                 <div className={styles.mfw}>

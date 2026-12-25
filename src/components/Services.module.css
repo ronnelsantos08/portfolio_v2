@@ -1,6 +1,6 @@
 .track { height: 1950vh; position: relative; width: 100%; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: transparent; color: inherit; }
-.head { position: absolute; top: 24px; left: 24px; z-index: 3; margin: 0; font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.1; }
+.head { position: absolute; top: 24px; left: 24px; z-index: 3; margin: 0; font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.1; color: #11121c; }
 @media (max-width: 760px) { .head { top: 76px; } } /* keeps it clear of the button on phones */
 
 /* The world: one screen per service, sliding sideways */
@@ -38,7 +38,7 @@
 }
 .copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 2vh; min-width: 0; }
 .copy h3 { margin: 0; font-size: clamp(2.5rem, 8vw, 8rem); line-height: 1; font-weight: 400; color: #11121c; }
-.copy p { margin: 0; max-width: 34ch; font-size: clamp(1rem, 1.7vw, 1.5rem); line-height: 1.5; color: #454857; }
+.copy p { margin: 0; }
 .actions { display: flex; gap: 10px; transform: scaleX(var(--build, 0)); transform-origin: left; }
 .actions b, .actions em { padding: 0.6rem 1.2rem; border-radius: 8px; font-style: normal; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
 .actions b { background: #fb923c; }
@@ -68,12 +68,9 @@
 .gallery figure:nth-child(3) .art b, .gallery figure:nth-child(3) .art em { display: none; }
 .gallery figure:nth-child(4) .art i { background: linear-gradient(20deg, #f59e0b, #fef3c7); }
 .gallery figcaption { width: max-content; margin: 1.5vh auto 0; padding: 3px 10px; background: #fff; box-shadow: 0 2px 6px rgba(17, 18, 28, 0.2); font-size: 0.75rem; font-weight: 700; color: #11121c; }
-.placard {
-  position: absolute; left: 50%; top: 83%; transform: translateX(-50%); width: min(90vw, 620px); margin: 0; padding: 0.9rem 1.4rem;
-  box-sizing: border-box; text-align: center; line-height: 1.5; background: #fff; color: #11121c;
-  box-shadow: 0 12px 28px rgba(17, 18, 28, 0.14);
-}
 
+/* Description under the gallery: plain text, no box */
+.placard { position: absolute; left: 50%; top: 83%; transform: translateX(-50%); width: min(90vw, 620px); margin: 0; }
 .placard.phoneOnly { display: none; }
 
 @media (max-width: 760px) {
@@ -99,5 +96,3 @@
   position: absolute; right: 20px; top: 18px; z-index: 3; padding: 0.6rem 1.1rem;
   background: #fb923c; color: #05060b; font-weight: 700; text-decoration: none;
 }
-
-.head { color: #11121c; }

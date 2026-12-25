@@ -2,7 +2,8 @@
 .view { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 2vh; padding: 84px 4vw 3vh; background: #fff; color: #11121c; opacity: 0; visibility: hidden; }
 .view header { text-align: center; }
 .view h3 { margin: 0; font-size: clamp(2.5rem, 6vw, 5.5rem); line-height: 1; font-weight: 400; }
-.view header p { margin: 1vh 0 0; padding: 0.5rem 1rem; line-height: 1.5; box-shadow: 0 8px 22px rgba(17, 18, 28, 0.12); }
+.view header p { max-width: 48rem; margin: 1vh auto 0; text-align: center; font-family: inherit; font-size: 1.125rem; line-height: 1.625; color: #4b5563; }
+@media (min-width: 640px) { .view header p { font-size: 1.5rem; } }
 
 .window { display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: #fff; border: 1px solid #c9cbd4; box-shadow: 0 30px 60px -18px rgba(17, 18, 28, 0.45); text-align: left; }
 .titlebar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: #e7e8ed; color: #454857; font-size: 0.75rem; }

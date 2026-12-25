@@ -541,7 +541,7 @@ export default function Services() {
     <section id="services" aria-label="Services" className="keep-color w-full">
       <div ref={trackRef} className={styles.track}>
         <div className={styles.stage}>
-          <h2 className={`${styles.head} ${russo.className}`}>Services I Offer</h2>
+          <h2 className={`${styles.head} ${russo.className}`}>Here's what you'll get:</h2>
 
           <div ref={skyRef} className={styles.sky} aria-hidden="true" />
 
@@ -562,7 +562,9 @@ export default function Services() {
                     <div className={styles.photo} aria-hidden="true" />
                     <div className={styles.copy}>
                       <h3 className={anton.className}>WEBSITE</h3>
-                      <p>{services[0].desc}</p>
+                      <p className="max-w-3xl text-center font-sans text-lg leading-relaxed text-gray-600 sm:text-2xl">
+                        {services[0].desc}
+                      </p>
                       <div className={styles.actions} aria-hidden="true">
                         <b>Get started</b>
                         <em>Learn more</em>
@@ -572,7 +574,9 @@ export default function Services() {
                 </div>
                 <div className={styles.base} aria-hidden="true" />
               </div>
-              <p className={`${styles.placard} ${styles.phoneOnly}`}>{services[0].desc}</p>
+              <p className={`${styles.placard} ${styles.phoneOnly} max-w-3xl text-center font-sans text-lg leading-relaxed text-gray-600 sm:text-2xl`}>
+                {services[0].desc}
+              </p>
             </div>
 
             {/* Portfolio: a lit gallery wall he walks past */}
@@ -588,7 +592,9 @@ export default function Services() {
                   </figure>
                 ))}
               </div>
-              <p className={styles.placard}>{services[1].desc}</p>
+              <p className={`${styles.placard} max-w-3xl text-center font-sans text-lg leading-relaxed text-gray-600 sm:text-2xl`}>
+                {services[1].desc}
+              </p>
             </div>
           </div>
 
