@@ -1,4 +1,4 @@
-.track { height: 1800vh; position: relative; width: 100%; }
+.track { height: 1950vh; position: relative; width: 100%; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: transparent; color: inherit; }
 .head { position: absolute; top: 24px; left: 24px; z-index: 3; margin: 0; font-size: clamp(1.5rem, 3vw, 2.5rem); line-height: 1.1; }
 @media (max-width: 760px) { .head { top: 76px; } } /* keeps it clear of the button on phones */

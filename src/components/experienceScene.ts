@@ -10,9 +10,9 @@ const IDLE = ["texting", "standing", "pacing", "music"]; // picked at random
 const PACE_KEEP = 0.6; // how much of the pacing travel to keep (1 = all)
 const FADE = 0.7; // seconds to blend between animations
 
-type Options = { reduceMotion: boolean; onArrive: () => void };
+type Options = { reduceMotion: boolean; onArrive: () => void; onLeave: () => void; getWalk: () => number };
 
-export function createExperienceScene(canvas: HTMLCanvasElement, { reduceMotion, onArrive }: Options) {
+export function createExperienceScene(canvas: HTMLCanvasElement, { reduceMotion, onArrive, onLeave, getWalk }: Options) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   const scene = new THREE.Scene();
@@ -61,6 +61,8 @@ export function createExperienceScene(canvas: HTMLCanvasElement, { reduceMotion,
   let currentName = "";
   let state: "waiting" | "walking" | "idle" = "waiting";
   let wantsStart = false;
+  let walked = 0; // smoothed 0..1 from the scroll
+  let heading = 1; // 1 = walking right, -1 = walking left
   let held = 0;
   let holdFor = 8;
   let raf = 0;
@@ -125,9 +127,9 @@ export function createExperienceScene(canvas: HTMLCanvasElement, { reduceMotion,
     }
     state = "walking";
     actor.position.x = -(halfWidth + 0.6); // just outside the left edge
-    actor.rotation.y = Math.PI / 2; // face right
+    actor.rotation.y = Math.PI / 2;
     play("walk");
-    current!.setEffectiveTimeScale(1.6); // faster steps
+    current!.setEffectiveTimeScale(0); // the scroll moves the legs, not the clock
   };
 
   const loop = (now: number) => {
@@ -136,9 +138,22 @@ export function createExperienceScene(canvas: HTMLCanvasElement, { reduceMotion,
     last = now;
     if (!reduceMotion && mixer) {
       mixer.update(dt);
+      if (state !== "waiting") walked += (getWalk() - walked) * Math.min(1, dt * 8);
+      if (state === "idle" && walked < 0.97) {
+        state = "walking";
+        play("walk");
+        current!.setEffectiveTimeScale(0);
+        onLeave();
+      }
       if (state === "walking") {
-        actor.position.x = Math.min(0, actor.position.x + walkSpeed * 1.6 * dt);
-        if (actor.position.x >= 0) arrive();
+        const startX = -(halfWidth + 0.6);
+        const x = startX * (1 - Math.min(1, walked / 0.99));
+        const moved = x - actor.position.x;
+        actor.position.x = x;
+        current!.time = ((x - startX) / walkSpeed) % current!.getClip().duration; // feet match the ground
+        if (Math.abs(moved) > 0.001) heading = moved > 0 ? 1 : -1;
+        actor.rotation.y += ((heading * Math.PI) / 2 - actor.rotation.y) * Math.min(1, dt * 8);
+        if (walked >= 0.99) arrive();
       } else if (state === "idle") {
         actor.rotation.y += (0 - actor.rotation.y) * Math.min(1, dt * 6); // turn to the viewer
         held += dt;

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Preloader from "@/components/Preloader";
 import Skills from "@/components/Skills";
 import Services from "@/components/Services";
+import SectionTransition from "@/components/SectionTransition";
 import Experience from "@/components/Experience";
 import Projects from "@/components/Projects";
 import CTASection from "@/components/CTAsection";
@@ -24,7 +25,6 @@ export default function Home() {
       {/* Covers the page until fonts, images, sections and the 3D head are ready */}
       <Preloader />
 
-
       <main className="relative z-10 flex flex-col items-center justify-start min-h-screen">
         <Hero />
 
@@ -35,6 +35,9 @@ export default function Home() {
         <Suspense fallback={<CardGridSkeleton />}>
           <Services />
         </Suspense>
+
+        {/* Lights-out circle between Services and Experience */}
+        <SectionTransition />
 
         <Suspense fallback={<ListSkeleton />}>
           <Experience />

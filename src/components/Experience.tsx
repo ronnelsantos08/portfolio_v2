@@ -66,13 +66,13 @@ export default function ExperienceSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const walkRef = useRef(0); // 0 = off screen, 1 = in the spotlight
   const [step, setStep] = useState(1); // messages the scroll position asks for
   const [arrived, setArrived] = useState(false); // he has walked in
   const [answered, setAnswered] = useState(0); // replies done "typing"
-
   const [count, setCount] = useState(0); // message on screen, follows step one by one
 
-  // Scroll position -> number of messages (the character ignores scroll)
+  // Scroll: the first screen walks him in, the rest shows the messages
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -80,7 +80,9 @@ export default function ExperienceSection() {
       const el = sectionRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - window.innerHeight)));
+      const vh = window.innerHeight;
+      walkRef.current = Math.max(0, Math.min(1, -r.top / vh));
+      const p = Math.max(0, Math.min(1, (-r.top - vh) / Math.max(1, r.height - 2 * vh)));
       setStep(Math.min(experiences.length, 1 + Math.floor(p * experiences.length)));
     };
     const onScroll = () => {
@@ -141,6 +143,12 @@ export default function ExperienceSection() {
         scene = createExperienceScene(canvas, {
           reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           onArrive: () => setArrived(true),
+          onLeave: () => {
+            setArrived(false);
+            setCount(0);
+            setAnswered(0);
+          },
+          getWalk: () => walkRef.current,
         });
         resize();
         sync();
@@ -154,7 +162,7 @@ export default function ExperienceSection() {
     const visible = new IntersectionObserver(
       ([e]) => {
         onScreen = e.isIntersecting;
-        if (e.intersectionRatio >= 0.6) seen = true; // start the walk-in
+        if (e.intersectionRatio >= 0.6) seen = true; // he can be scrolled in from here
         sync();
       },
       { threshold: [0, 0.6] }
@@ -176,14 +184,14 @@ export default function ExperienceSection() {
       id="experience"
       ref={sectionRef}
       className={styles.section}
-      style={{ height: `${100 + experiences.length * 100}vh` }}
+      style={{ height: `${200 + experiences.length * 100}vh` }}
     >
       <div ref={stageRef} className={styles.stage}>
-      <StreetLamp />
+        <StreetLamp />
 
         <h2 className={`${styles.title} font-russo`}>Experience</h2>
 
-                     {/* Chat history: every message stays, older ones are compact */}
+        {/* Chat history: every message stays, older ones are compact */}
         <div className={styles.history} aria-hidden="true">
           {[1, 0].map((side) => (
             <div key={side} className={styles.col}>

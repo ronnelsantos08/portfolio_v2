@@ -301,7 +301,7 @@ export default function Services() {
         return;
       }
       // the first 15 of 17 screens drive the old timeline; the rest is the final run
-      const scroll = -r.top / Math.max(1, ((r.height - window.innerHeight) * 15) / 17);
+      const scroll = -r.top / Math.max(1, ((r.height - window.innerHeight) * 15) / 18.5);
       const p = clamp(scroll);
       if (shown < 0) shown = p;
       // Where he is: off-screen left -> left of centre
