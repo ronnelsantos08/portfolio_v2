@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./Experience.module.css";
+import StreetLamp from "./StreetLamp";
 
 interface ExperienceItem {
   ask: string; // the incoming message that leads into this entry
@@ -178,34 +179,50 @@ export default function ExperienceSection() {
       style={{ height: `${100 + experiences.length * 100}vh` }}
     >
       <div ref={stageRef} className={styles.stage}>
-        <div className={styles.cone} aria-hidden="true" />
-        <div className={styles.pool} aria-hidden="true" />
+      <StreetLamp />
 
         <h2 className={`${styles.title} font-russo`}>Experience</h2>
 
-        {/* Chat bubbles above his head: current question and reply only */}
-        <div className={styles.chat} aria-hidden="true">
-          {count > 0 && (
-            <div key={count} className={styles.turn}>
-              <p className={styles.ask}>{experiences[count - 1].ask}</p>
-              {answered >= count ? (
-                <article className={styles.reply}>
-                  <h3>{experiences[count - 1].role}</h3>
-                  <p className={styles.where}>
-                    {experiences[count - 1].company}, {experiences[count - 1].date}
-                  </p>
-                  <p>{experiences[count - 1].description}</p>
-                  <p className={styles.tags}>{experiences[count - 1].tags.join(", ")}</p>
-                </article>
-              ) : (
-                <div className={styles.typing}>
-                  <i />
-                  <i />
-                  <i />
-                </div>
-              )}
+                     {/* Chat history: every message stays, older ones are compact */}
+        <div className={styles.history} aria-hidden="true">
+          {[1, 0].map((side) => (
+            <div key={side} className={styles.col}>
+              {experiences.slice(0, count).map((item, i) => {
+                const n = i + 1;
+                if (n % 2 !== side) return null;
+                return (
+                  <div
+                    key={n}
+                    style={{ order: n }}
+                    className={`${styles.window} ${styles.side} ${n < count ? styles.old : ""}`}
+                  >
+                    <header>
+                      <b>{item.company}</b>
+                      <span>{item.date}</span>
+                    </header>
+                    <p className={styles.winAsk}>{item.ask}</p>
+                    {n < count || answered >= count ? (
+                      <article className={styles.winReply}>
+                        <h3>{item.role}</h3>
+                        <p>{item.description}</p>
+                        <ul>
+                          {item.tags.map((tag) => (
+                            <li key={tag}>{tag}</li>
+                          ))}
+                        </ul>
+                      </article>
+                    ) : (
+                      <div className={styles.winTyping}>
+                        <i />
+                        <i />
+                        <i />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          )}
+          ))}
         </div>
         {count > 0 && (
           <p className={styles.hint} aria-hidden="true">
