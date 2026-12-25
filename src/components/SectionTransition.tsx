@@ -29,8 +29,8 @@ export default function SectionTransition() {
       const next = document.getElementById("experience");
       const root = rootRef.current;
       if (!next || !root || !duskRef.current || !nightRef.current || !starsRef.current) return;
-      // distance of Experience from the top of the screen, in screens
-      const t = next.getBoundingClientRect().top / window.innerHeight;
+      // distance of Experience from the top of the screen, in screens (never at the top of the page)
+      const t = window.scrollY < window.innerHeight ? 99 : next.getBoundingClientRect().top / window.innerHeight;
       const leave = ramp(-t, 0, 0.35); // clears once Experience is in place
       root.style.visibility = t < 1.35 && leave < 1 ? "visible" : "hidden";
       root.style.opacity = String(1 - leave);
@@ -45,8 +45,12 @@ export default function SectionTransition() {
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    // check again when the page height changes, as sections finish loading
+    const watcher = new ResizeObserver(onScroll);
+    watcher.observe(document.body);
     return () => {
       cancelAnimationFrame(raf);
+      watcher.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
