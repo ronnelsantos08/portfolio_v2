@@ -1,8 +1,7 @@
 import { forwardRef, type ReactNode } from "react";
-import { Anton, Caveat, Russo_One } from "next/font/google";
+import { Caveat, Russo_One } from "next/font/google";
 import s from "./Showcase.module.css";
 
-const anton = Anton({ weight: "400", subsets: ["latin"] });
 const russo = Russo_One({ weight: "400", subsets: ["latin"] });
 const hand = Caveat({ weight: "700", subsets: ["latin"] });
 
@@ -42,7 +41,7 @@ const Window = ({ title, className = "", children }: { title: string; className?
 
 const Head = ({ title, text }: { title: string; text: string }) => (
   <header>
-    <h3 className={anton.className}>{title}</h3>
+    <h3 className={russo.className}>{title}</h3>
     <p>{text}</p>
   </header>
 );
@@ -51,7 +50,7 @@ const Showcase = forwardRef<HTMLDivElement, { href?: string }>(function Showcase
   return (
     <div ref={ref} className={s.root}>
       <article className={s.view}>
-        <Head title="DIGITAL PRODUCT" text="Design and development of products that are functional, engaging and scalable." />
+        <Head title="Digital Product" text="Design and development of products that are functional, engaging and scalable." />
         <Window title="northpeak-logo.psd @ 100% (RGB/8)" className={s.editor}>
           <div className={s.menu} aria-hidden="true">
             {["File", "Edit", "Image", "Layer", "Type", "Select", "Filter", "View", "Window", "Help"].map((m) => <span key={m}>{m}</span>)}
@@ -89,7 +88,7 @@ const Showcase = forwardRef<HTMLDivElement, { href?: string }>(function Showcase
       </article>
 
       <article className={s.view}>
-        <Head title="FREELANCE" text="Landing pages, logo and banner design, and video editing for your business." />
+        <Head title="Freelance" text="Landing pages, logo and banner design, and video editing for your business." />
         <div className={s.desk}>
           <figure>
             <Window title="Landing page">
@@ -106,7 +105,7 @@ const Showcase = forwardRef<HTMLDivElement, { href?: string }>(function Showcase
             <Window title="summer-banner.png">
               <div className={s.banner}>
                 <small>This weekend only</small>
-                <strong className={anton.className}>SUMMER<br />SALE</strong>
+                <strong className={russo.className}>SUMMER<br />SALE</strong>
                 <b>50% OFF</b>
               </div>
               <div className={s.status}>1080 × 1080 px · PNG</div>

@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Anton, Russo_One } from "next/font/google";
+import { Russo_One } from "next/font/google";
 import * as THREE from "three";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import styles from "./Services.module.css";
 import Showcase from "./Showcase";
 
-const anton = Anton({ weight: "400", subsets: ["latin"] });
 const russo = Russo_One({ weight: "400", subsets: ["latin"] });
 const DIR = "/models/services/";
 const HREF = "https://m.me/ronnel.santos08";
@@ -561,7 +560,7 @@ export default function Services() {
                   <div className={styles.page}>
                     <div className={styles.photo} aria-hidden="true" />
                     <div className={styles.copy}>
-                      <h3 className={anton.className}>WEBSITE</h3>
+                      <h3 className={russo.className}>WEBSITE</h3>
                       <p className="max-w-3xl text-center font-sans text-lg leading-relaxed text-gray-600 sm:text-2xl">
                         {services[0].desc}
                       </p>
@@ -581,7 +580,7 @@ export default function Services() {
 
             {/* Portfolio: a lit gallery wall he walks past */}
             <div className={styles.panel}>
-              <h3 className={`${styles.galleryTitle} ${anton.className}`}>PORTFOLIO</h3>
+              <h3 className={`${styles.galleryTitle} ${russo.className}`}>PORTFOLIO</h3>
               <div className={styles.gallery} aria-hidden="true">
                 {["Brand site", "Online shop", "Mobile app", "Landing page"].map((label) => (
                   <figure key={label}>

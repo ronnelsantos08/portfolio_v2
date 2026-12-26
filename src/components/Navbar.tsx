@@ -14,8 +14,8 @@ export default function Navbar() {
           {/* Logo */}
           <Link href="#home" className="flex items-center relative z-10">
           <Image
-                src="/logo.webp"
-                alt="Webworks logo"
+                src="/ronnel_panel_logo.svg"
+                alt="Panel by Ronnel logo"
                 width={130}    
                 height={0}  
                 style={{ objectFit: "contain", width: '80%', height:'auto' }}  

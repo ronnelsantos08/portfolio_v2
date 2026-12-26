@@ -10,8 +10,8 @@ export default function Footer() {
           {/* Brand / About */}
           <div className="flex-col items-center">
             <Image
-              src="/logo.webp"
-              alt="WebWorks logo"
+              src="/panel_ronnel_logo.png"
+              alt="Panel by Ronnel logo"
               width={200}
               height={0}
               className="footer-logo w-60 h-auto"
@@ -88,7 +88,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="footer-divider border-t border-gray-700 mt-8 pt-6 text-center text-sm opacity-70">
-          © {new Date().getFullYear()} Webworks. All rights reserved.
+          © {new Date().getFullYear()} PANEL Digital. All rights reserved.
         </div>
       </div>
     </footer>

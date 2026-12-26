@@ -2,8 +2,8 @@
 
 import { forwardRef, useEffect, useRef, useState } from "react";
 import styles from "./Projects.module.css";
-import { Anton } from "next/font/google";
-const anton = Anton({ weight: "400", subsets: ["latin"] });
+import { Russo_One } from "next/font/google";
+const Russo = Russo_One({ weight: "400", subsets: ["latin"] });
 type Category =
   | "Business Website"
   | "Digital Invitation"
@@ -987,13 +987,13 @@ useEffect(() => {
             </div>
 
             <div ref={designRef} className={styles.design} aria-hidden="true">
-  <span className={anton.className}>
+  <span className={Russo.className}>
     <b>
       <svg className={styles.wide} viewBox="0 0 300 120">
-        <text x="150" y="108" textAnchor="middle" fontSize="120" textLength="296" lengthAdjust="spacingAndGlyphs">WEBWORKS</text>
+        <text x="150" y="108" textAnchor="middle" fontSize="120" textLength="296" lengthAdjust="spacingAndGlyphs">PANEL</text>
       </svg>
       <svg className={styles.tall} viewBox="0 0 120 300">
-        <text transform="translate(108 150) rotate(-90)" textAnchor="middle" fontSize="120" textLength="296" lengthAdjust="spacingAndGlyphs">WEBWORKS</text>
+        <text transform="translate(108 150) rotate(-90)" textAnchor="middle" fontSize="120" textLength="296" lengthAdjust="spacingAndGlyphs">PANEL</text>
       </svg>
     </b>
   </span>
