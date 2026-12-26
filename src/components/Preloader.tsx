@@ -21,7 +21,7 @@ type Props = {
   maxMs?: number;
 };
 
-export default function Preloader({ model = "/models/ronnel-web.glb", images = ["/ronnel.png"], minMs = 3500, maxMs = 25000 }: Props) {
+export default function Preloader({ model = "/models/ronnel.glb", images = ["/ronnel.png"], minMs = 3500, maxMs = 25000 }: Props) {
   const [phase, setPhase] = useState<"loading" | "exit" | "gone">("loading");
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
